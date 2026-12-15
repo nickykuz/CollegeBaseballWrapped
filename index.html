@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>College Career Wrapped</title>
 <meta name="claude:search" content="College Career Wrapped is a free fan tool where D1 college baseball players search their name and school to get a personalized recap of their career, built from public box scores. It plays as a swipeable deck of Instagram-story-size slides in varsity colors with box-score stat lines, a US map of states played in, witty commentary and a roast, plus share and download buttons for stories and 4:5 carousels. Similar to Spotify Wrapped, for college baseball.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Yellowtail&family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap">
+<link rel="preload" href="fonts/barlow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/oswald-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style id="fontfaces">@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/oswald-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Oswald";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/oswald-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Yellowtail";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/yellowtail-latin-400-normal.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--ink:#f2ede3;--mute:#9aa3b5;--line:#25304a;--navy:#13294b;--red:#b3262e;--gold:#e0a93b;--paper:#f2ede3;--board:#16362a;--clay:#b8663b}
 *{box-sizing:border-box;min-width:0}
@@ -70,18 +71,20 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .bar{position:relative;display:flex;justify-content:center;align-items:center;padding:0 12px;margin-bottom:8px;flex:none}
 .bar .ghost{min-height:40px;padding:6px 18px;border-color:var(--gold);color:var(--gold)}
 .bar .pos{position:absolute;right:14px;color:var(--mute);font:600 14px "Barlow Condensed",sans-serif}
-.deck{--cw:min(94vw,calc((100svh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5625),460px);flex:1;min-height:0;display:flex;align-items:center;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(12px,calc(50vw - var(--cw)/2));scrollbar-width:none;outline:none;overscroll-behavior-x:contain}
+.deck{--cw:min(94vw,calc((100svh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5625),460px);flex:1;min-height:0;display:flex;align-items:stretch;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:0;scrollbar-width:none;outline:none;overscroll-behavior-x:contain}
 @supports (height:100dvh){.deck{--cw:min(94vw,calc((100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5625),460px)}}
 .deck::-webkit-scrollbar{display:none}
-.slot{flex:none;width:var(--cw);scroll-snap-align:center;scroll-snap-stop:always}
+.slot{flex:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+.slot>.cw{width:var(--cw);flex:none;container-type:inline-size}
+#stage{container-type:inline-size}
 .ctl{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;width:min(94vw,460px);margin:10px auto 0;flex:none}
 .ctl .ghost{padding:6px 8px;font-size:17px;min-height:46px}
 .share{background:var(--gold);color:#111;border:0;border-radius:999px;min-height:46px;font:800 17px "Barlow Condensed",sans-serif}
 .share:disabled{cursor:default}
 .dls{display:flex;justify-content:center;margin-top:8px;flex:none}
 .dls .dlb{background:var(--paper);color:#111;border:0;border-radius:999px;padding:8px 22px;font:800 17px "Barlow Condensed",sans-serif;min-height:44px;width:min(94vw,460px)}
-.toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;margin:0;padding:8px 14px;border-radius:12px;background:rgba(11,18,32,.92);color:var(--ink);font-size:14px;text-align:center;z-index:5;pointer-events:none}
-.toast:empty{display:none}
+.toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;margin:0;padding:8px 14px;border-radius:12px;background:rgba(11,18,32,.92);color:var(--ink);font-size:14px;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .45s}
+.toast.show{opacity:1}
 .note{max-width:520px;margin:8px auto 0;padding:0 16px;color:var(--mute);font-size:13px;text-align:center}
 #stage{position:fixed;left:-10000px;top:0;width:540px}
 </style>
@@ -97,7 +100,7 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 
 <style>
 /* ---------- the slide: 9:16 story by default, .f45 squeezes it into a 4:5 post */
-.card{--s:1;--fg:var(--paper);--ac:var(--gold);--sub:rgba(242,237,227,.8);position:relative;width:100%;aspect-ratio:9/16;border-radius:5cqw;overflow:hidden;container-type:inline-size;background:var(--navy);color:var(--fg);padding:9cqw 8cqw 19cqw;display:flex;flex-direction:column;gap:calc(var(--s)*3.2cqw)}
+.card{--s:1;--fg:var(--paper);--ac:var(--gold);--sub:rgba(242,237,227,.8);position:relative;width:100%;aspect-ratio:9/16;border-radius:7cqw;overflow:hidden;container-type:inline-size;background:var(--navy);color:var(--fg);padding:12.8cqw 11.4cqw 27cqw;display:flex;flex-direction:column;gap:calc(var(--s)*3.2cqw)}
 .card.f45{aspect-ratio:4/5;--s:.78;padding:6cqw 7cqw 15.5cqw;gap:calc(var(--s)*2.4cqw);border-radius:0}
 .t-navy{background:var(--navy)}
 .t-paper{--bgc:var(--paper);background:var(--paper);--fg:#14213a;--ac:var(--red);--sub:#3e4a60}
@@ -269,7 +272,7 @@ function setU(k){try{localStorage.setItem('cw-unlock-'+k,'1')}catch{}}
 // ---------- slide shell
 function slide(t,kicker,body,opt={}){
   const yrs=CUR?seasonsText(CUR.games):'';
-  return `<div class="slot"><div class="card t-${t}" ${opt.locked?'data-locked="1"':''}>${opt.deco===false?'':SEAMS}${opt.diamond?DIAMOND:''}<div class="kick">${PLATE}<span>${esc(kicker)}</span><i>${esc(yrs)}</i></div>${body}<div class="foot"><small>Stats compiled from school box scores · Not affiliated with the NCAA, any conference or any school</small><a class="ig" href="https://www.instagram.com/kuzpitching/" target="_blank" rel="noopener">Made by <b>@KuzPitching</b> on IG. Link in bio</a></div></div></div>`
+  return `<div class="slot"><div class="cw"><div class="card t-${t}" ${opt.locked?'data-locked="1"':''}>${opt.deco===false?'':SEAMS}${opt.diamond?DIAMOND:''}<div class="kick">${PLATE}<span>${esc(kicker)}</span><i>${esc(yrs)}</i></div>${body}<div class="foot"><small>Stats compiled from school box scores · Not affiliated with the NCAA, any conference or any school</small><a class="ig" href="https://www.instagram.com/kuzpitching/" target="_blank" rel="noopener">Made by <b>@KuzPitching</b> on IG. Link in bio</a></div></div></div></div>`
 }
 const totPct=(q,v,who)=>{const r=rank(q,v);return r==null?'':`<em>More than ${r}% of D1 ${who}</em>`};
 const cgPct=v=>{const x=v*100;return x<10?x.toFixed(1):Math.round(x)};
@@ -472,12 +475,19 @@ deck.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=deck.g
 deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
 
 // ---------- images: 9:16 for stories, 4:5 squeezes the same slide for a carousel
-const toast=t=>{$('#toast').textContent=t};
+let toastT=null;
+// pop-ups fade on their own after a few seconds (progress messages stay until the job is done)
+function toast(t,stay){const el=$('#toast');clearTimeout(toastT);if(!t){el.classList.remove('show');return}
+  el.textContent=t;el.classList.add('show');if(!stay)toastT=setTimeout(()=>el.classList.remove('show'),3200)}
+let FONTCSS=null;
+async function fontCSS(){if(FONTCSS)return FONTCSS;const css=$('#fontfaces').textContent;const urls=[...new Set(css.match(/fonts\/[\w-]+\.woff2/g))];
+  const map={};await Promise.all(urls.map(async u=>{const b=await (await fetch(u)).blob();map[u]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}));
+  return FONTCSS=css.replace(/fonts\/[\w-]+\.woff2/g,u=>map[u])}
 async function snap(card,fmt){
   const st=$('#stage');const c=card.cloneNode(true);c.querySelector('.lockmsg')?.remove();
   if(fmt==='45')c.classList.add('f45');st.innerHTML='';st.appendChild(c);
   await document.fonts.ready;fitCard(c);
-  try{return await htmlToImage.toBlob(c,{pixelRatio:1080/c.offsetWidth,cacheBust:true})}finally{st.innerHTML=''}
+  try{return await htmlToImage.toBlob(c,{pixelRatio:1080/c.offsetWidth,fontEmbedCSS:await fontCSS(),skipFonts:false})}finally{st.innerHTML=''}
 }
 const fname=(i,fmt)=>`${CUR.name.replace(/[^A-Za-z0-9]+/g,'-')}-college-wrapped-${String(i+1).padStart(2,'0')}${fmt==='45'?'-4x5':''}.png`;
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
@@ -486,15 +496,15 @@ function unlock(){if(CUR.unlocked)return;CUR.unlocked=true;setU(CUR.key);CUR.kee
 $('#shareSlide').onclick=async()=>{
   const i=IDX;const card=slots()[i]?.querySelector('.card');if(!card)return;
   if(card.dataset.locked&&!CUR.unlocked){toast('This one\u2019s locked. Share any other slide to unlock it.');return}
-  toast('Getting your slide ready…');
+  toast('Getting your slide ready…',1);
   try{const blob=await snap(card,'916');const file=new File([blob],fname(i,'916'),{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'My college career, wrapped. Made by @kuzpitching'});toast('Shared. Pick Instagram, then Story.');unlock();return}
     save(blob,file.name);toast('Saved the image. Open Instagram, start a story, and pick it from your photos.');unlock();
   }catch(e){if(e&&e.name==='AbortError'){toast('');return}toast('Sharing isn’t available here. Try it on your phone on the live site.')}
 };
 async function downloadAll(fmt){
-  const s=slots();const files=[];toast(`Making ${s.length} images…`);
-  for(let i=0;i<s.length;i++){const c=s[i].querySelector('.card');if(c.dataset.locked)continue;try{const b=await snap(c,fmt);files.push(new File([b],fname(i,fmt),{type:'image/png'}))}catch{}toast(`Making images… ${i+1} of ${s.length}`)}
+  const s=slots();const files=[];toast(`Making ${s.length} images…`,1);
+  for(let i=0;i<s.length;i++){const c=s[i].querySelector('.card');if(c.dataset.locked)continue;try{const b=await snap(c,fmt);files.push(new File([b],fname(i,fmt),{type:'image/png'}))}catch{}toast(`Making images… ${i+1} of ${s.length}`,1)}
   if(!files.length){toast('Could not make the images here. Try it on the live site.');return}
   try{if(navigator.canShare&&navigator.canShare({files})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files});toast('Choose “Save Images”, then post them as a carousel.');return}}catch(e){if(e&&e.name==='AbortError'){toast('');return}}
   if(window.JSZip){const z=new JSZip();files.forEach(f=>z.file(f.name,f));save(await z.generateAsync({type:'blob'}),`${CUR.name.replace(/[^A-Za-z0-9]+/g,'-')}-college-wrapped${fmt==='45'?'-4x5':''}.zip`);toast('Downloaded a zip of your slides.')}
