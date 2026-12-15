@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>College Career Wrapped</title>
+<meta name="claude:search" content="College Career Wrapped is a free fan tool where D1 college baseball players search their name and school to get a personalized recap of their career, built from public box scores. It plays as a swipeable deck of Instagram-story-size slides in varsity colors with box-score stat lines, a US map of states played in, witty commentary and a roast, plus share and download buttons for stories and 4:5 carousels. Similar to Spotify Wrapped, for college baseball.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Yellowtail&family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--ink:#f2ede3;--mute:#9aa3b5;--line:#25304a;--navy:#13294b;--red:#b3262e;--gold:#e0a93b;--paper:#f2ede3;--board:#16362a;--clay:#b8663b}
+*{box-sizing:border-box;min-width:0}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,a,label,.deck,.card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.v{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:700;margin:0;line-height:1.02;text-transform:uppercase;letter-spacing:.01em}
+.script{font-family:Yellowtail,cursive!important;text-transform:none!important;font-weight:400!important;letter-spacing:0!important}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(16px,4vw,32px);border-bottom:2px dashed var(--line)}
+.top b{font-family:Oswald,sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.02em;color:var(--gold)}
+.top span{color:var(--mute);font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font:600 16px "Barlow Condensed",sans-serif}
+</style>
+<header class="top"><b>College Career Wrapped</b><span>by KuzPitching</span></header>
+
+<style>
+#search{max-width:760px;margin:0 auto;padding:clamp(28px,7vw,72px) clamp(16px,4vw,32px) 48px}
+#search h1{font-size:clamp(40px,7vw,84px);color:var(--paper)}
+#search h1 em{font-style:normal;color:var(--gold)}
+.lede{font-size:18px;max-width:34em;margin:16px 0 26px;color:#d9d4c9}
+.field{display:flex;background:var(--paper);border-radius:12px;padding:6px;border:3px solid var(--gold)}
+.field input{flex:1;border:0;background:none;color:#111;font-size:18px;padding:10px 12px;min-height:48px;outline:none}
+#results{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#results label{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;min-height:56px;background:#0f1a2e}
+#results input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+#results .who{font-weight:700}#results .meta{color:var(--mute);font-size:14px}
+#results .tag{margin-left:auto;font:600 13px "Barlow Condensed",sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);flex:none}
+.meta2{margin-top:28px;padding-top:16px;border-top:2px dashed var(--line)}.meta2 .hint{margin-top:0}
+.divs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.divs span{border:1.5px dashed var(--line);border-radius:999px;padding:5px 12px;font:600 15px "Barlow Condensed",sans-serif;color:var(--mute)}.divs .live{border:1.5px solid var(--gold);color:var(--gold)}
+.miss{margin:10px 2px 0;color:#c9c2b0;font-size:14px;line-height:1.45}.miss b{color:var(--paper)}
+.empty,.hint{color:var(--mute);margin-top:12px;font-size:15px}
+.go{display:none;margin-top:16px;gap:10px;flex-wrap:wrap}.go.on{display:flex}
+.btn{background:var(--gold);color:#111;border:0;border-radius:999px;padding:13px 22px;min-height:48px;font:800 18px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.btn.alt{background:var(--paper)}
+</style>
+<main id="search">
+  <section>
+    <h1>Your college career, <em>wrapped.</em></h1>
+    <p class="lede">Search your name, pick your school, and turn every college inning or at-bat you played into story-size slides you can post.</p>
+    <div class="field"><input id="q" type="search" placeholder="Search your name" autocomplete="off" aria-label="Search your name"></div>
+    <p class="miss"><b>Can’t find yourself?</b> We can only include games whose box scores were posted online. Some schools and seasons are missing (mostly 2014–2018 at smaller programs), so not every player is here, and some careers may be missing games.</p>
+    <ul id="results"></ul>
+    <p class="empty" id="empty" hidden></p>
+    <div class="go" id="go"></div>
+    <div class="meta2"><p class="hint" id="count">Loading players…</p>
+    <div class="divs" aria-label="Divisions"><span class="live">D1 · Live</span><span>🚧 D2 · Under construction</span><span>🚧 D3 · Under construction</span><span>🚧 JUCO · Under construction</span></div>
+    </div>
+  </section>
+</main>
+
+<style>
+#wrap{display:none}#wrap.on{display:flex;flex-direction:column;height:100svh;height:100dvh;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));overflow:hidden}
+body.wrapping .top{display:none}body.wrapping{overflow:hidden}
+.bar{position:relative;display:flex;justify-content:center;align-items:center;padding:0 12px;margin-bottom:8px;flex:none}
+.bar .ghost{min-height:40px;padding:6px 18px;border-color:var(--gold);color:var(--gold)}
+.bar .pos{position:absolute;right:14px;color:var(--mute);font:600 14px "Barlow Condensed",sans-serif}
+.deck{--cw:min(94vw,calc((100svh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5625),460px);flex:1;min-height:0;display:flex;align-items:center;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(12px,calc(50vw - var(--cw)/2));scrollbar-width:none;outline:none;overscroll-behavior-x:contain}
+@supports (height:100dvh){.deck{--cw:min(94vw,calc((100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.5625),460px)}}
+.deck::-webkit-scrollbar{display:none}
+.slot{flex:none;width:var(--cw);scroll-snap-align:center;scroll-snap-stop:always}
+.ctl{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;width:min(94vw,460px);margin:10px auto 0;flex:none}
+.ctl .ghost{padding:6px 8px;font-size:17px;min-height:46px}
+.share{background:var(--gold);color:#111;border:0;border-radius:999px;min-height:46px;font:800 17px "Barlow Condensed",sans-serif}
+.share:disabled{cursor:default}
+.dls{display:flex;justify-content:center;margin-top:8px;flex:none}
+.dls .dlb{background:var(--paper);color:#111;border:0;border-radius:999px;padding:8px 22px;font:800 17px "Barlow Condensed",sans-serif;min-height:44px;width:min(94vw,460px)}
+.toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;margin:0;padding:8px 14px;border-radius:12px;background:rgba(11,18,32,.92);color:var(--ink);font-size:14px;text-align:center;z-index:5;pointer-events:none}
+.toast:empty{display:none}
+.note{max-width:520px;margin:8px auto 0;padding:0 16px;color:var(--mute);font-size:13px;text-align:center}
+#stage{position:fixed;left:-10000px;top:0;width:540px}
+</style>
+<section id="wrap" aria-label="Your Wrapped">
+  <div class="bar"><button class="ghost" id="send">🔗 Send this Wrapped</button><span class="pos" id="pos"></span></div>
+  <div class="deck" id="deck" tabindex="0" aria-label="Wrapped slides. Tap the right side for the next slide, the left side to go back."></div>
+  <div class="ctl"><button class="ghost" id="prev">← Back</button><button class="share" id="shareSlide">Share this slide</button><button class="ghost" id="next">Next →</button></div>
+  <div class="dls"><button class="dlb" id="dl45">⬇ Save IG Carousel (4:5)</button></div>
+  <p class="toast" id="toast" role="status"></p>
+  <p class="note" id="srcnote" hidden></p>
+</section>
+<div id="stage" aria-hidden="true"></div>
+
+<style>
+/* ---------- the slide: 9:16 story by default, .f45 squeezes it into a 4:5 post */
+.card{--s:1;--fg:var(--paper);--ac:var(--gold);--sub:rgba(242,237,227,.8);position:relative;width:100%;aspect-ratio:9/16;border-radius:5cqw;overflow:hidden;container-type:inline-size;background:var(--navy);color:var(--fg);padding:9cqw 8cqw 19cqw;display:flex;flex-direction:column;gap:calc(var(--s)*3.2cqw)}
+.card.f45{aspect-ratio:4/5;--s:.78;padding:6cqw 7cqw 15.5cqw;gap:calc(var(--s)*2.4cqw);border-radius:0}
+.t-navy{background:var(--navy)}
+.t-paper{--bgc:var(--paper);background:var(--paper);--fg:#14213a;--ac:var(--red);--sub:#3e4a60}
+.t-red{background:var(--red);--ac:#ffd57a}
+.t-board{background:var(--board);--ac:var(--gold)}
+.t-gold{background:var(--gold);--fg:#14213a;--ac:#7a1d22;--sub:#2b3550}
+.t-clay{background:var(--clay);--ac:#fff2c9}
+.kick{display:flex;align-items:center;gap:2.4cqw;font:800 calc(var(--s)*3.9cqw)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);position:relative;z-index:1}
+.kick svg{width:calc(var(--s)*5cqw);height:auto;flex:none;fill:var(--ac)}
+.kick i{margin-left:auto;font-style:normal;opacity:.7;font-weight:600}
+.card h2{font-size:calc(var(--s)*10cqw);position:relative;z-index:1;overflow-wrap:anywhere}
+.card .sub{font:700 calc(var(--s)*5cqw)/1.25 Barlow,sans-serif;color:var(--sub);position:relative;z-index:1}
+.hero{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:700;font-size:calc(var(--s)*30cqw);line-height:.92;letter-spacing:-.01em;color:var(--ac);position:relative;z-index:1}
+.hero small{font-size:.38em}
+.sp{flex:1}
+.f45 .yrs td{font-size:calc(var(--s)*4.6cqw);padding:.2cqw 0 .5cqw}.f45 .yrs th{padding:.2cqw 0}.f45 .tiles div{padding:2cqw 2.4cqw}.f45 .tiles b{font-size:calc(var(--s)*8.6cqw)}
+.quip{position:relative;z-index:1;border-left:1.4cqw solid var(--ac);padding:1.2cqw 0 1.2cqw 3.6cqw;font:700 calc(var(--s)*5.2cqw)/1.28 Barlow,sans-serif;color:var(--fg)}
+.foot{position:absolute;left:6cqw;right:6cqw;bottom:3.6cqw;display:flex;flex-direction:column;gap:1.4cqw;align-items:stretch;z-index:3}
+.foot small{font:500 2.2cqw/1.3 Barlow,sans-serif;color:var(--sub);text-align:center}
+.foot .ig{display:block;text-align:center;text-decoration:none;background:var(--fg);color:var(--bgc,var(--navy));border-radius:99cqw;padding:2.1cqw 3cqw;font:700 3.5cqw/1.1 Barlow,sans-serif;letter-spacing:.01em}
+.t-navy .foot .ig{color:var(--navy)}.t-red .foot .ig{color:var(--red)}.t-board .foot .ig{color:var(--board)}.t-clay .foot .ig{color:var(--clay)}.t-gold .foot .ig{color:var(--gold)}.t-paper .foot .ig{color:var(--paper)}
+.foot .ig b{font-weight:800}
+.f45 .foot{bottom:2.6cqw;left:6cqw;right:6cqw;gap:1cqw}.f45 .foot small{font-size:1.9cqw}.f45 .foot .ig{font-size:3cqw;padding:1.6cqw 3cqw}
+.seams{position:absolute;right:-24cqw;top:-24cqw;width:72cqw;height:72cqw;pointer-events:none;opacity:.9}
+.f45 .seams{width:56cqw;height:56cqw;right:-22cqw;top:-22cqw}
+.seams circle{fill:none;stroke:var(--fg);stroke-opacity:.12;stroke-width:1.2}
+.seams path{fill:none;stroke:var(--red);stroke-width:1.1;stroke-dasharray:2.2 2.4}
+.t-red .seams path{stroke:#fff}
+.diamond{position:absolute;left:50%;bottom:16cqw;width:120cqw;transform:translateX(-50%);opacity:.07;pointer-events:none}
+.diamond path{fill:none;stroke:var(--fg);stroke-width:1.5}
+.f45 .diamond{display:none}
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--s)*3cqw);position:relative;z-index:1}
+.tiles div{background:rgba(255,255,255,.07);border:.5cqw solid rgba(255,255,255,.16);border-radius:2.4cqw;padding:calc(var(--s)*3cqw) 2.6cqw}
+.t-paper .tiles div,.t-gold .tiles div{background:rgba(20,33,58,.06);border-color:rgba(20,33,58,.18)}
+.tiles b{display:block;font-family:Oswald,sans-serif;font-weight:700;font-size:calc(var(--s)*10cqw);line-height:1;color:var(--ac)}
+.tiles .hi{background:var(--ac)!important;border-color:var(--ac)!important}.tiles .hi b,.tiles .hi span{color:var(--bgc,#fff)}.tiles .hi em{display:block;font:700 calc(var(--s)*3cqw)/1.2 Barlow,sans-serif;font-style:normal;margin-top:1cqw;color:var(--bgc,#fff)}
+.tiles.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.sum div{display:grid;grid-template-columns:auto 1fr;column-gap:3cqw;align-items:center}.tiles.sum i{grid-row:span 2;font-style:normal;font-size:calc(var(--s)*10cqw);line-height:1}
+.tiles span{font:800 calc(var(--s)*3.3cqw) "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+/* box-score / scoreboard lines */
+.box{position:relative;z-index:1;background:#0c1d16;color:#f2ede3;border:1cqw solid #2c4a3c;border-radius:2.4cqw;padding:calc(var(--s)*2.6cqw) 2.4cqw;font-family:"Barlow Condensed",sans-serif}
+.box table{width:100%;border-collapse:collapse;table-layout:fixed}
+.box th{font:800 calc(var(--s)*3.3cqw) "Barlow Condensed",sans-serif;color:#c9c2b0;letter-spacing:.04em;padding:.6cqw 0;text-align:center}
+.box td{font:800 calc(var(--s)*6cqw)/1.1 "Barlow Condensed",sans-serif;color:#ffd57a;text-align:center;padding:.8cqw 0 1.4cqw}
+.box tr+tr th{border-top:.4cqw solid #2c4a3c;padding-top:1.4cqw}
+.box .lab{font:800 calc(var(--s)*3.4cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2ede3;margin-bottom:1cqw}
+.yrs td{font-size:calc(var(--s)*5.2cqw)}
+.log td{font-size:calc(var(--s)*4.4cqw);padding:.9cqw 0}.log td:nth-child(-n+2){color:#f2ede3;text-align:left}.log th:nth-child(-n+2){text-align:left}
+.log tr+tr th{border:0}
+.log table{table-layout:auto}.log th,.log td{padding-left:1cqw;padding-right:1cqw}.log td:nth-child(2){max-width:24cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yrs td:first-child{color:#f2ede3}
+.yrs .pct{display:block;font:600 calc(var(--s)*2.5cqw) "Barlow Condensed",sans-serif;color:#c9c2b0}
+/* month bars */
+.months{position:relative;z-index:1;display:flex;align-items:flex-end;gap:2.4cqw;height:calc(var(--s)*48cqw)}
+.months div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.months i{display:block;width:100%;background:currentColor;opacity:.25;border-radius:1.2cqw 1.2cqw 0 0}
+.months .best i{background:var(--ac);opacity:1}
+.months b{font:800 calc(var(--s)*4.6cqw) "Barlow Condensed",sans-serif;margin-bottom:1cqw}
+.months span{font:800 calc(var(--s)*3.6cqw) "Barlow Condensed",sans-serif;margin-top:1.4cqw;text-transform:uppercase}
+.map{position:relative;z-index:1;width:100%}
+.f45 .map{width:82%;align-self:center}
+.map path{fill:currentColor;opacity:.14;stroke:var(--board);stroke-width:1.3}
+.map path.on{fill:var(--ac);opacity:1}
+/* ticket stub */
+.ticket{position:relative;z-index:1;background:var(--paper);color:#14213a;border-radius:2.4cqw;padding:calc(var(--s)*4cqw) 5cqw;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3cqw;border:.6cqw dashed #14213a}
+.ticket b{display:block;font:800 calc(var(--s)*3cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a5f4e}
+.ticket span{font:700 calc(var(--s)*4.6cqw)/1.15 Barlow,sans-serif}
+.ticket em{font-style:normal;font-family:Oswald,sans-serif;font-size:calc(var(--s)*7cqw);color:var(--red)}
+.ticket .r{text-align:right}
+.lock{filter:blur(5.5cqw)}
+.lockmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;text-align:center;padding:12cqw;z-index:2}
+.lockmsg b{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:9cqw;line-height:1.05}
+.lockmsg span{font:700 4.4cqw Barlow,sans-serif}
+.roast{position:relative;z-index:1;font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:calc(var(--s)*9.4cqw);line-height:1.12}
+.fine{position:relative;z-index:1;margin:0;padding:0;list-style:none;display:grid;gap:calc(var(--s)*2.4cqw);font:500 calc(var(--s)*3.55cqw)/1.38 Barlow,sans-serif;color:var(--fg)}
+.fine li{padding-left:3.6cqw;position:relative}.fine li::before{content:"";position:absolute;left:0;top:1.6cqw;width:1.6cqw;height:1.6cqw;background:var(--ac);transform:rotate(45deg)}
+.f45 .fine{gap:calc(var(--s)*1.6cqw)}
+.pen{position:relative;z-index:1;align-self:flex-start;background:var(--ac);color:#14213a;font:800 calc(var(--s)*3.6cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:1.4cqw 6cqw 1.4cqw 3cqw;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let INDEX=[],SCHOOLS={},PCT=null,STATES=null;const cache={};
+const jget=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+
+// ---------- art
+const PLATE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h16v9l-8 7-8-7z"/></svg>';
+const SEAMS='<svg class="seams" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M14 18c14 14 14 50 0 64"/><path d="M86 18c-14 14-14 50 0 64"/></svg>';
+const DIAMOND='<svg class="diamond" viewBox="0 0 200 120" aria-hidden="true"><path d="M100 115 30 50 100-15 170 50z"/><path d="M100 115 0 15M100 115 200 15"/><circle cx="100" cy="58" r="7" fill="none" stroke-width="1.5"/></svg>';
+
+// ---------- data load
+Promise.all([jget('data/index.json'),jget('data/schools.json'),jget('data/pct.json')]).then(([i,s,p])=>{
+  INDEX=i;SCHOOLS=s;PCT=p;const n=Object.keys(s).length;
+  $('#count').textContent=`${i.length.toLocaleString()} players from ${n} D1 ${n===1?'school':'schools'} so far, 2014 to now.`;
+}).catch(()=>{$('#count').textContent='Could not load the player list. Refresh to try again.'});
+
+// ---------- search
+const picked=new Set();
+function search(){
+  const q=$('#q').value.trim().toLowerCase();const out=$('#results'),empty=$('#empty');
+  if(q.length<2){out.innerHTML='';empty.hidden=true;return}
+  const toks=q.split(/\s+/);
+  const hits=INDEX.filter(r=>{const n=r[0].toLowerCase();return toks.every(t=>n.includes(t))}).slice(0,40);
+  out.innerHTML=hits.map(r=>{const id=r[1]+'/'+r[4];const yrs=r[2]===r[3]?r[2]:`${r[2]}–${r[3]}`;
+    const role=r[5]==='PB'?'Pitcher + Hitter':r[5]==='P'?'Pitcher':'Hitter';
+    return `<li><label><input type="checkbox" value="${esc(id)}" ${picked.has(id)?'checked':''}><span><span class="who">${esc(r[0])}</span><br><span class="meta">${esc(SCHOOLS[r[1]]?.[0]||r[1])} · ${yrs}</span></span><span class="tag">${role}</span></label></li>`}).join('');
+  empty.hidden=hits.length>0;empty.textContent='No one by that name. Your box scores may not have been posted online, or try just your last name. D1 only for now; D2, D3 and JUCO under construction 🚧';
+}
+$('#q').addEventListener('input',search);
+$('#results').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?picked.add(e.target.value):picked.delete(e.target.value);renderGo()});
+function renderGo(){
+  const go=$('#go');if(!picked.size){go.classList.remove('on');go.innerHTML='';return}
+  const roles=new Set();for(const id of picked){const [s,p]=id.split('/');const r=INDEX.find(x=>x[1]===s&&x[4]===p);if(r)for(const c of r[5])roles.add(c)}
+  go.innerHTML=(roles.has('P')?'<button class="btn" data-r="P">Build my pitcher Wrapped</button>':'')+(roles.has('B')?`<button class="btn ${roles.has('P')?'alt':''}" data-r="B">Build my hitter Wrapped</button>`:'')+(picked.size>1?`<p class="hint" style="width:100%;margin:0">${picked.size} entries picked. Transferred? Pick each school you played for.</p>`:'');
+  go.classList.add('on');
+}
+$('#go').addEventListener('click',e=>{const r=e.target.dataset?.r;if(r)build([...picked],r)});
+// a shared link opens straight to that person's Wrapped: ?w=school.player~school2.player2&r=P
+const LINK=new URLSearchParams(location.search);
+if(LINK.get('w')){const ids=LINK.get('w').split('~').map(x=>x.replace('.','/')).filter(x=>/^[a-z0-9-]+\/[a-z0-9-]+$/.test(x));const r=LINK.get('r')==='B'?'B':'P';
+  if(ids.length)Promise.all([jget('data/schools.json').then(x=>SCHOOLS=x),jget('data/pct.json').then(x=>PCT=x)]).then(()=>build(ids,r)).catch(()=>{})}
+function shareUrl(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('w',CUR.ids.map(x=>x.replace('/','.')).join('~'));u.searchParams.set('r',CUR.role);return u.toString()}
+
+
+// ---------- stat helpers
+const ipStr=o=>`${Math.floor(o/3)}${o%3?'.'+o%3:''}`;
+const era=(er,o)=>o?er*27/o:Infinity;
+const f2=v=>isFinite(v)?v.toFixed(2):'—';
+const f3=v=>isFinite(v)?v.toFixed(3).replace(/^0/,''):'—';
+const pctS=v=>isFinite(v)?(v*100).toFixed(1)+'%':'—';
+function rank(q,v){if(!q||!isFinite(v))return null;let lo=0,hi=100;while(lo<hi){const m=(lo+hi)>>1;if(q[m]<v)lo=m+1;else hi=m}return lo}
+const day=d=>new Date(d+'T12:00:00');
+const nice=d=>{const x=day(d);return `${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}`};
+function miles(a,b){const r=Math.PI/180,la1=a[0]*r,la2=b[0]*r,dl=(b[1]-a[1])*r;const h=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)**2;return 3958.8*2*Math.asin(Math.sqrt(h))}
+function sumP(g){const s={g:g.length,gs:0,o:0,h:0,r:0,er:0,bb:0,so:0,hbp:0,wp:0,bf:0,bfOk:true,sv:0};for(const x of g){s.gs+=x.gs;s.o+=x.o;s.h+=x.h;s.r+=x.r;s.er+=x.er;s.bb+=x.bb;s.so+=x.so;s.hbp+=x.hbp;s.wp+=x.wp;if(x.bf<0)s.bfOk=false;else s.bf+=x.bf;if(x.dec==='S')s.sv++}s.era=era(s.er,s.o);return s}
+function sumB(g){const s={g:g.length,ab:0,r:0,h:0,rbi:0,d:0,t:0,hr:0,bb:0,hbp:0,sh:0,sf:0,so:0,sb:0};for(const x of g)for(const k in s)if(k!=='g')s[k]+=x[k];s.pa=s.ab+s.bb+s.hbp+s.sh+s.sf;s.avg=s.ab?s.h/s.ab:NaN;s.obp=(s.ab+s.bb+s.hbp+s.sf)?(s.h+s.bb+s.hbp)/(s.ab+s.bb+s.hbp+s.sf):NaN;s.slg=s.ab?(s.h+s.d+2*s.t+3*s.hr)/s.ab:NaN;s.ops=s.obp+s.slg;return s}
+const group=(arr,f)=>{const m=new Map();for(const x of arr){const k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m};
+
+// ---------- witty lines: each player gets their own pick from each pool
+let SEED='';
+function pick(slot,list){let h=2166136261;for(const c of SEED+slot)h=Math.imul(h^c.charCodeAt(0),16777619);return list[(h>>>0)%list.length]}
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
+
+// ---------- build
+async function loadSchool(k){return cache[k]||(cache[k]=await jget(`data/s/${k}.json`))}
+let CUR=null;
+async function build(ids,role){
+  $('#search').style.display='none';$('#wrap').classList.add('on');document.body.classList.add('wrapping');window.scrollTo(0,0);$('#deck').innerHTML='<p class="note">Building your Wrapped…</p>';
+  if(!STATES)STATES=await jget('data/states.json').catch(()=>({}));
+  const games=[];let name='';
+  for(const id of ids){const [sk,pid]=id.split('/');const S=await loadSchool(sk);const pl=S.players[pid];if(!pl)continue;name=name||pl.n;
+    for(const x of role==='P'?pl.P:pl.B){const g=S.games[x[0]];const loc=g[3]>=0?S.locs[g[3]]:null;
+      const base={school:S.name,sk,home:S.home,date:g[0],opp:g[1],ha:g[2],loc,conf:!!g[4],power:!!g[5],season:+g[0].slice(0,4)};
+      games.push(role==='P'?{...base,gs:x[1],dec:x[2],o:x[3],h:x[4],r:x[5],er:x[6],bb:x[7],so:x[8],hbp:x[9],wp:x[10],bf:x[11]}
+        :{...base,ab:x[1],r:x[2],h:x[3],rbi:x[4],d:x[5],t:x[6],hr:x[7],bb:x[8],hbp:x[9],sh:x[10],sf:x[11],so:x[12],sb:x[13]})}}
+  games.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const key=ids.slice().sort().join('+')+':'+role;
+  SEED=name+role;
+  CUR={name,role,games,key,ids,unlocked:getU(key)};render(CUR);
+}
+function getU(k){try{return localStorage.getItem('cw-unlock-'+k)==='1'}catch{return false}}
+function setU(k){try{localStorage.setItem('cw-unlock-'+k,'1')}catch{}}
+
+// ---------- slide shell
+function slide(t,kicker,body,opt={}){
+  const yrs=CUR?seasonsText(CUR.games):'';
+  return `<div class="slot"><div class="card t-${t}" ${opt.locked?'data-locked="1"':''}>${opt.deco===false?'':SEAMS}${opt.diamond?DIAMOND:''}<div class="kick">${PLATE}<span>${esc(kicker)}</span><i>${esc(yrs)}</i></div>${body}<div class="foot"><small>Stats compiled from school box scores · Not affiliated with the NCAA, any conference or any school</small><a class="ig" href="https://www.instagram.com/kuzpitching/" target="_blank" rel="noopener">Made by <b>@KuzPitching</b> on IG. Link in bio</a></div></div></div>`
+}
+const totPct=(q,v,who)=>{const r=rank(q,v);return r==null?'':`<em>More than ${r}% of D1 ${who}</em>`};
+const cgPct=v=>{const x=v*100;return x<10?x.toFixed(1):Math.round(x)};
+const quip=t=>`<div class="sp"></div><div class="quip">${esc(t)}</div>`;
+function seasonsText(g){if(!g.length)return '';const ys=[...new Set(g.map(x=>x.season))];return ys.length>1?`${ys[0]}–${ys[ys.length-1]}`:`${ys[0]}`}
+function schoolsText(g){return [...new Set(g.map(x=>x.school))].join(' → ')}
+function boxTable(lab,cols,vals,per=6){let rows='';for(let i=0;i<cols.length;i+=per){rows+=`<tr>${cols.slice(i,i+per).map(c=>`<th>${c}</th>`).join('')}</tr><tr>${vals.slice(i,i+per).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`}
+  return `<div class="box">${lab?`<div class="lab">${esc(lab)}</div>`:''}<table>${rows}</table></div>`}
+const pBox=(lab,t)=>boxTable(lab,['G','GS','IP','H','R','ER','BB','K','HBP','ERA'],[t.g,t.gs,ipStr(t.o),t.h,t.r,t.er,t.bb,t.so,t.hbp,f2(t.era)],5);
+const bBox=(lab,t)=>boxTable(lab,['G','AB','R','H','2B','3B','HR','RBI','BB','K','AVG','OPS'],[t.g,t.ab,t.r,t.h,t.d,t.t,t.hr,t.rbi,t.bb,t.so,f3(t.avg),f3(t.ops)],6);
+
+const short=d=>{const x=day(d);return `${x.getMonth()+1}/${x.getDate()}/${String(x.getFullYear()).slice(2)}`};
+function logTable(lab,cols,rows){return `<div class="box log story"><div class="lab">${esc(lab)}</div><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+const pLog=(lab,gg)=>logTable(lab,['Date','Opp','IP','H','ER','BB','K'],gg.slice(0,5).map(x=>[short(x.date),x.opp,ipStr(x.o),x.h,x.er,x.bb,x.so]));
+const pMeet=(gg)=>logTable(gg.length>5?'Last 5 meetings':'Every meeting',['Date','Site','IP','H','ER','BB','K'],gg.slice(-5).map(x=>[short(x.date),x.ha==='H'?'Home':x.ha==='N'?'Neutral':'Road',ipStr(x.o),x.h,x.er,x.bb,x.so]));
+const bMeet=(gg)=>logTable(gg.length>5?'Last 5 meetings':'Every meeting',['Date','Site','AB','H','HR','RBI','K'],gg.slice(-5).map(x=>[short(x.date),x.ha==='H'?'Home':x.ha==='N'?'Neutral':'Road',x.ab,x.h,x.hr,x.rbi,x.so]));
+function travel(g){
+  let total=0,prev=null,far=null;
+  for(const x of g){if(!x.loc)continue;const ll=[x.loc[2],x.loc[3]];
+    if(prev&&prev.name!==x.loc[0])total+=miles(prev.ll,ll);prev={name:x.loc[0],ll};
+    if(x.home&&x.home[0]!=null){const d=miles([x.home[0],x.home[1]],ll);if(!far||d>far.d)far={d,x}}}
+  return {total,far,states:new Set(g.filter(x=>x.loc).map(x=>x.loc[1]))}
+}
+const mapSvg=st=>`<svg class="map" viewBox="0 0 975 610" role="img" aria-label="US map with ${st.size} states highlighted">${Object.entries(STATES||{}).map(([k,d])=>`<path d="${d}" class="${st.has(k)?'on':''}"/>`).join('')}</svg>`;
+
+function confLine(diff,isP){
+  const a=Math.abs(diff);const even=isP?.5:.05,big=isP?3:.3;
+  if(isP){if(a<even)return 'Conference or not, you were the same guy every time. Consistency is a skill.';
+    if(diff>0)return a>=big?"Big-game pitcher. Non-conference stats? Let's not talk about those.":'Saved your best for the games that counted. Non-conference teams got the warm-up version.';
+    return a>=big?"Undefeated against teams nobody's heard of. Conference play? Next question.":'You dominated February road trips, then conference play showed up. Weekends hit different.'}
+  if(a<even)return "Same bat, every opponent. Pitchers couldn't find a weakness either way.";
+  if(diff>0)return a>=big?'Conference pitchers had nightmares about you. Everyone else got a pass.':'Showed up when the standings were on the line. Non-conference pitchers got lucky.';
+  return a>=big?'Stat-padding king of non-conference play. The conference scouting report was out.':'Feasted on midweek arms, then conference pitchers started throwing sliders.';
+}
+
+// ---------- render
+function render(P){
+  const isP=P.role==='P',g=P.games,tr=travel(g),C=[];
+  const yrs=seasonsText(g),sch=schoolsText(g);
+  C.push(slide('navy','College Career Wrapped',`<div class="pen">${isP?'Pitcher':'Hitter'} · ${esc(sch)}</div><h2 class="script" style="font-size:calc(var(--s)*15cqw)">${esc(P.name)}</h2><div class="hero">${yrs.replace('–','–<br>')}</div><div class="sub">Seasons included: ${yrs}. Every D1 box score we could find.</div>`+quip(pick('intro',isP?['Grab a seat. This one goes extra innings.','Box scores don’t lie. Let’s see what yours say.','Every pitch you threw, now with commentary.','Warming up in the pen. Tap to bring it in.','Your parents saw every game. Now everyone can.']:['Grab a seat. This one goes extra innings.','Box scores don’t lie. Let’s see what yours say.','Every swing you took, now with commentary.','Walk-up song cued. Tap to step in.','Your parents saw every at-bat. Now everyone can.'])),{diamond:true}));
+  if(isP)pitcherSlides(P,C);else hitterSlides(P,C);
+  // map
+  const n=tr.states.size;
+  C.push(slide('board',isP?'States pitched in':'States played in',`<div class="hero">${n}</div><div class="sub">${n===1?'state':'states'} across ${g.length} ${isP?'appearances':'games'}.</div><div class="sp"></div>${mapSvg(tr.states)}`+quip(pick('states',n>=10?[`${n} states. Your bus driver deserves a ring.`,'More stamps than a passport.',`${n} states and you still can’t pick a favorite gas station.`]:n>=5?[`${n} states. Road trips, gas station snacks, repeat.`,'Enough travel to have strong opinions about hotel waffles.','Seen the country through a bus window. Mostly I-95.']:['Kept it regional. Home cooking matters.','Short bus rides, more sleep. Smart.','Who needs plane tickets when the rivals are an hour away?']))));
+  // trip
+  if(tr.far){const x=tr.far.x;const mi=Math.round(tr.far.d);
+    C.push(slide('clay','Furthest trip',`<div class="hero">${mi.toLocaleString()}<small> mi</small></div><div class="sub">from campus, vs ${esc(x.opp)}, ${nice(x.date)}.</div><div class="sp"></div><div class="ticket"><div><b>Departed</b><span>${esc(x.home?.[2]||x.school)}</span></div><em>✈</em><div class="r"><b>Arrived</b><span>${esc(x.loc[0])}</span></div></div>`+quip(pick('trip',mi>=1500?[`${mi.toLocaleString()} miles for a ballgame. Worth it.`,'Cross-country for one series. The per diem was not enough.','Somebody had to carry the sunflower seeds that far.']:mi>=500?['A real road trip. Bus movies included.','Far enough to need two playlists.','Long enough to finish homework. You didn’t, though.']:['Furthest trip was still a day trip. Respect the commute.','Never far from home. Mom made it to every game.','Local legend. Literally.']))));}
+  // roast
+  C.push(slide('red','The roast',`<div class="sp"></div><div class="roast">${esc(isP?pitcherRoast(g):hitterRoast(g))}</div><div class="sp"></div>`));
+  // summary
+  C.push(summarySlide(P,tr));
+  // share
+  C.push(slide('gold','That’s a wrap',`<h2>Post it. Tag @kuzpitching.</h2><div class="sub">Tap “Share this slide” under any slide and pick Instagram to add it to your story. Sharing any slide unlocks the school that owns you.</div><div class="sp"></div>`+quip(pick('share',['Your teammates need to see this.','Tag the guy who caught every one of your bullpens.','Send it to the group chat. Let the arguments begin.','Your old coach is going to screenshot this.']))));
+  // disclosure
+  C.push(slide('paper','The fine print',`<ul class="fine">
+    <li>A free fan project made by KuzPitching. Not affiliated with, endorsed by, or sponsored by the NCAA, any conference, or any school.</li>
+    <li>Stats are compiled automatically from box scores posted on official school athletics websites and the stats service some schools use for them (WMT), D1 seasons 2014 to now. Games or seasons that weren’t posted are not included. Game list from SportsDataverse’s baseballr.</li>
+    <li>Data may contain inaccuracies: scoring errors in the original box scores, missing games, players matched by name, and ballpark locations and mileage that are estimated.</li>
+    <li>Conference and home/road labels are assigned by us. Percentiles compare players only with others in our data.</li>
+    <li>These are not official statistics. For official stats, see your school’s athletics site or the NCAA.</li>
+    <li>School names are used only to identify teams. All trademarks belong to their owners. No names or emails are collected to make your Wrapped.</li></ul><div class="sp"></div>`,{deco:false}));
+  $('#deck').innerHTML=C.join('');
+  $('#srcnote').textContent=`Stats via ${[...new Set(g.map(x=>x.school))].map(s=>s+' Athletics').join(' and ')} box scores, ${yrs}.`;
+  const keep=P.keepIdx;P.keepIdx=null;
+  $('#deck').scrollLeft=0;IDX=0;fitAll().then(()=>{if(keep!=null)go(keep,true);updatePos()});updatePos();
+}
+// Shrink a slide's type until everything fits inside it (long tables, 4:5 posts).
+function fitCard(card){
+  card.style.removeProperty('--s');
+  const base=parseFloat(getComputedStyle(card).getPropertyValue('--s'))||1;let v=base;
+  while(card.scrollHeight>card.clientHeight+1&&v>base*.5){v=+(v-.02).toFixed(3);card.style.setProperty('--s',v)}
+}
+async function fitAll(){try{await document.fonts.ready}catch{}document.querySelectorAll('#deck .card').forEach(fitCard)}
+
+function lockWrap(P,inner){return P.unlocked?inner:`<div class="lock" style="display:flex;flex-direction:column;gap:inherit;flex:1">${inner}</div><div class="lockmsg"><b>Share to unlock</b><span>Share any other slide to unlock this one.</span></div>`}
+
+function pitcherSlides(P,C){
+  const g=P.games,s=sumP(g),ip=s.o/3;const role=s.gs/s.g>=.5?'rotation':'bullpen';
+  const ys=[...group(g,x=>x.season)].map(([y,gg])=>({y,t:sumP(gg)}));
+  const rows=ys.map(({y,t})=>{const ok=t.bfOk&&t.bf>0;return `<tr><td>${y}</td><td>${t.g}</td><td>${ipStr(t.o)}</td><td>${f2(t.era)}</td><td>${ok?pctS(t.so/t.bf):(t.so*27/t.o).toFixed(1)}</td><td>${ok?pctS(t.bb/t.bf):(t.bb*27/t.o).toFixed(1)}</td></tr>`}).join('');
+  const yrTable=`<div class="box yrs"><div class="lab">Year by year</div><table><tr><th>Year</th><th>G</th><th>IP</th><th>ERA</th><th>K%</th><th>BB%</th></tr>${rows}</table></div>`;
+  const first=ys[0]?.t.era,last=ys.at(-1)?.t.era;
+  C.push(slide('paper','The résumé',`<h2>${s.g} appearances.</h2><div class="sub">${s.gs} starts, ${s.g-s.gs} out of the ${s.g-s.gs===1?'pen':'pen'}.</div><div class="sp"></div><div class="tiles"><div><b>${ipStr(s.o)}</b><span>Innings</span></div><div class="hi"><b>${s.so}</b><span>Strikeouts</span>${totPct(PCT?.career?.pso,s.so,'pitchers')}</div><div><b>${s.bb}</b><span>Walks</span></div><div><b>${f2(s.era)}</b><span>ERA</span></div><div><b>${s.gs}</b><span>Starts</span></div><div><b>${s.sv}</b><span>Saves</span></div></div>${yrTable}`+quip(pick('res',ip>=150?[`${ipStr(s.o)} innings. Your arm would like a word.`,'Rubber arm, certified.','That’s a lot of mound visits.']:ip<40?['Quality over quantity. Allegedly.','Short résumé, strong handshake.','Every inning counted. All of them.']:[`Steady work out of the ${role}.`,'Somebody had to throw those innings. It was you.',`A real ${role} piece. Coaches love that.`]))));
+  const bySchool=[...group(g,x=>x.opp)].map(([o,gg])=>({o,gg,t:sumP(gg)}));
+  const elig=bySchool.filter(x=>x.gg.length>=2&&x.t.o>=3);
+  const own=elig.slice().sort((a,b)=>a.t.era-b.t.era||b.t.o-a.t.o)[0];
+  const owns=elig.slice().sort((a,b)=>b.t.era-a.t.era||b.t.o-a.t.o)[0];
+  const most=bySchool.filter(x=>x!==owns).sort((a,b)=>b.gg.length-a.gg.length||b.t.o-a.t.o)[0];
+  if(most)C.push(slide('navy','Most faced',`<h2>${esc(most.o)}</h2><div class="hero">${most.gg.length}×</div><div class="sp"></div>${pBox('Career line vs '+most.o,most.t)}${pMeet(most.gg)}`+quip(fill(pick('most',['{o} saw you more than your roommates did.','{n} meetings. At this point, exchange holiday cards.','You and {o}: the rivalry nobody asked for.','{o} has your tendencies memorized. You have theirs.']),{o:most.o,n:most.gg.length})),{diamond:true}));
+  if(own)C.push(slide('gold','The school you own',`<h2>${esc(own.o)}</h2><div class="hero">${f2(own.t.era)}<small> ERA</small></div><div class="sp"></div>${pBox('Career line vs '+own.o,own.t)}${pMeet(own.gg)}`+quip(fill(pick('own',['{o} still has your name circled on the scouting report.','{o}’s dugout went quiet every time you warmed up.','Somewhere, a {o} hitter is still thinking about it.','{o} asked to see your ID. You were that good.']),{o:own.o}))));
+  if(owns&&owns!==own)C.push(slide('red','The school that owns you',lockWrap(P,`<h2>${esc(owns.o)}</h2><div class="hero">${f2(owns.t.era)}<small> ERA</small></div><div class="sp"></div>${pBox('Career line vs '+owns.o,owns.t)}${pMeet(owns.gg)}`+quip(fill(pick('owns',['Every pitcher has one. {o} is yours.','{o} had your number, your address and your Netflix password.','Let’s agree this slide never happened.','{o} saw your pitches like they were on a tee.']),{o:owns.o}))),{locked:!P.unlocked}));
+  const ci=g.filter(x=>x.conf),co=g.filter(x=>!x.conf);
+  if(ci.length&&co.length){const a=sumP(ci),b=sumP(co);
+    C.push(slide('paper','Conference vs non-conference',`<h2>${f2(a.era)} <small style="font-size:.5em">vs</small> ${f2(b.era)}</h2><div class="sub">Conference ERA vs non-conference ERA.</div><div class="sp"></div>${pBox('Conference',a)}${pBox('Non-conference',b)}`+quip(confLine(b.era-a.era,true))));}
+  const pk=g.slice().sort((a,b)=>b.so-a.so||a.er-b.er||b.o-a.o)[0];
+  if(pk)C.push(slide('board','Punchout game',`<div class="hero">${pk.so}<small> K</small></div><div class="sub">vs ${esc(pk.opp)}, ${nice(pk.date)}</div><div class="sp"></div>${boxTable('Box score line',['IP','H','R','ER','BB','K'],[ipStr(pk.o),pk.h,pk.r,pk.er,pk.bb,pk.so],6)}${pLog('Your top strikeout games',g.slice().sort((a,b)=>b.so-a.so||a.er-b.er||b.o-a.o).slice(0,4))}`+quip(pick('pk',pk.so>=10?['Double-digit Ks. The catcher’s hand still hurts.','The K-board ran out of room.','Hitters went back to the dugout talking to themselves.']:pk.so>=6?[`${pk.so} punchouts. The umpire’s arm got a workout.`,'Hitters went back to the dugout talking to themselves.','The radar gun and the K-board both had a night.']:['Not a strikeout pitcher. A ground ball artist.','Pitch to contact, they said. You listened.']))));
+  const lo=g.slice().sort((a,b)=>b.o-a.o||a.er-b.er)[0];
+  if(lo)C.push(slide('navy','Longest outing',`<div class="hero">${ipStr(lo.o)}<small> IP</small></div><div class="sub">${lo.o>=27?'All nine innings. ':''}vs ${esc(lo.opp)}, ${nice(lo.date)}</div><div class="sp"></div>${boxTable('Box score line',['IP','H','R','ER','BB','K'],[ipStr(lo.o),lo.h,lo.r,lo.er,lo.bb,lo.so],6)}${pLog('Your longest outings',g.slice().sort((a,b)=>b.o-a.o||a.er-b.er).slice(0,4))}`+quip(lo.o>=27&&PCT?.cg9!=null?`Only ${cgPct(PCT.cg9)}% of D1 pitchers have gone the distance.`:pick('lo',lo.o>=21?['The bullpen got the day off, thanks to you.','Coach didn’t even think about the bullpen phone.','Workhorse. Somebody get this man a bag of ice.']:lo.o>=12?['Ate innings like it was the team dinner.','Gave the pen a breather.']:['Long for a reliever. We’re counting it.','Hey, that’s a full shift for a bullpen arm.'])),{diamond:true}));
+  const ms=[...group(g,x=>day(x.date).getMonth())].sort((a,b)=>a[0]-b[0]).map(([m,gg])=>({m,t:sumP(gg)})).filter(x=>x.t.o>0);
+  if(ms.length>1){const ok=ms.filter(x=>x.t.o>=9);const best=(ok.length?ok:ms).slice().sort((a,b)=>a.t.era-b.t.era)[0];const mx=Math.max(...ms.map(x=>Math.min(x.t.era,15)),1);
+    C.push(slide('paper','ERA by month',`<h2>${MONTH[best.m]} was your month.</h2><div class="sub">${f2(best.t.era)} ERA over ${ipStr(best.t.o)} innings. Shorter bar, better month.</div><div class="sp"></div><div class="months">${ms.map(x=>`<div class="${x===best?'best':''}"><b>${f2(x.t.era)}</b><i style="height:${Math.max(4,Math.min(x.t.era,15)/mx*72)}%"></i><span>${MON[x.m]}</span></div>`).join('')}</div>`+quip(fill(pick('mon',['{m} was your month. The rest were warm-ups.','Something about the {m} air.','You and {m}: name a better duo.','Coaches should’ve scheduled every game in {m}.']),{m:MONTH[best.m]}))));}
+}
+
+function hitterSlides(P,C){
+  const g=P.games,s=sumB(g);
+  const ys=[...group(g,x=>x.season)].map(([y,gg])=>({y,t:sumB(gg)}));
+  const yrTable=`<div class="box yrs"><div class="lab">Year by year</div><table><tr><th>Year</th><th>G</th><th>AVG</th><th>OBP</th><th>OPS</th><th>K%</th><th>BB%</th></tr>${ys.map(({y,t})=>`<tr><td>${y}</td><td>${t.g}</td><td>${f3(t.avg)}</td><td>${f3(t.obp)}</td><td>${f3(t.ops)}</td><td>${pctS(t.so/t.pa)}</td><td>${pctS(t.bb/t.pa)}</td></tr>`).join('')}</table></div>`;
+  C.push(slide('paper','The résumé',`<h2>${s.g} games. ${s.ab} at-bats.</h2><div class="sp"></div><div class="tiles"><div class="hi"><b>${s.h}</b><span>Hits</span>${totPct(PCT?.career?.bh,s.h,'hitters')}</div><div><b>${f3(s.avg)}</b><span>AVG</span></div><div><b>${f3(s.obp)}</b><span>OBP</span></div><div><b>${s.hr}</b><span>Home runs</span></div><div><b>${s.rbi}</b><span>RBI</span></div><div><b>${s.so}</b><span>Strikeouts</span></div></div>${yrTable}`+quip(pick('res',s.ab>=400?[`${s.ab} at-bats. You basically lived in the box.`,'Everyday player. The lineup card had your name in pen.']:s.ab<80?['Quality over quantity. Allegedly.','Every at-bat counted. All of them.']:['Solid work in the lineup.','You stepped in and did your job. That’s the game.']))));
+  const bySchool=[...group(g,x=>x.opp)].map(([o,gg])=>({o,gg,t:sumB(gg)}));
+  const elig=bySchool.filter(x=>x.t.pa>=10);
+  const own=elig.slice().sort((a,b)=>b.t.ops-a.t.ops)[0];
+  const owns=elig.slice().sort((a,b)=>a.t.ops-b.t.ops)[0];
+  const most=bySchool.filter(x=>x!==owns).sort((a,b)=>b.gg.length-a.gg.length||b.t.pa-a.t.pa)[0];
+  if(most)C.push(slide('navy','Most faced',`<h2>${esc(most.o)}</h2><div class="hero">${most.gg.length}×</div><div class="sp"></div>${bBox('Career line vs '+most.o,most.t)}${bMeet(most.gg)}`+quip(fill(pick('most',['{o} saw you more than your roommates did.','{n} meetings. At this point, exchange holiday cards.','You and {o}: the rivalry nobody asked for.']),{o:most.o,n:most.gg.length})),{diamond:true}));
+  if(own)C.push(slide('gold','The school you own',`<h2>${esc(own.o)}</h2><div class="hero">${f3(own.t.ops)}<small> OPS</small></div><div class="sp"></div>${bBox('Career line vs '+own.o,own.t)}${bMeet(own.gg)}`+quip(fill(pick('own',['{o} pitchers still see you in their nightmares.','{o} should’ve just walked you every time.','Somewhere, a {o} pitcher is still shaking off signs.']),{o:own.o}))));
+  if(owns&&owns!==own)C.push(slide('red','The school that owns you',lockWrap(P,`<h2>${esc(owns.o)}</h2><div class="hero">${f3(owns.t.ops)}<small> OPS</small></div><div class="sp"></div>${bBox('Career line vs '+owns.o,owns.t)}${bMeet(owns.gg)}`+quip(fill(pick('owns',['Every hitter has one. {o} is yours.','{o} had your number, your address and your Netflix password.','Let’s agree this slide never happened.']),{o:owns.o}))),{locked:!P.unlocked}));
+  const ci=g.filter(x=>x.conf),co=g.filter(x=>!x.conf);
+  if(ci.length&&co.length){const a=sumB(ci),b=sumB(co);
+    C.push(slide('paper','Conference vs non-conference',`<h2>${f3(a.ops)} <small style="font-size:.5em">vs</small> ${f3(b.ops)}</h2><div class="sub">Conference OPS vs non-conference OPS.</div><div class="sp"></div>${bBox('Conference',a)}${bBox('Non-conference',b)}`+quip(confLine(a.ops-b.ops,false))));}
+  const big=g.filter(x=>x.ab+x.bb+x.hbp+x.sh+x.sf>=3).map(x=>({x,t:sumB([x])})).sort((a,b)=>b.t.ops-a.t.ops||b.x.rbi-a.x.rbi)[0];
+  if(big){const x=big.x;C.push(slide('board','Biggest game',`<div class="hero">${x.h}-for-${x.ab}</div><div class="sub">vs ${esc(x.opp)}, ${nice(x.date)}</div><div class="sp"></div>${boxTable('Box score line',['AB','R','H','2B','3B','HR','RBI','BB','K','OPS'],[x.ab,x.r,x.h,x.d,x.t,x.hr,x.rbi,x.bb,x.so,f3(big.t.ops)],5)}${logTable('Your best games',['Date','Opp','AB','H','HR','RBI'],g.filter(y=>y.ab+y.bb+y.hbp+y.sh+y.sf>=3).map(y=>({y,o:sumB([y]).ops})).sort((a,b)=>b.o-a.o||b.y.rbi-a.y.rbi).slice(0,4).map(({y})=>[short(y.date),y.opp,y.ab,y.h,y.hr,y.rbi]))}`+quip(pick('big',['The scorekeeper ran out of pencil.','Somebody check the bat for cork.','Walk-up song was hitting that day.'])),{diamond:true}))}
+  const ms=[...group(g,x=>day(x.date).getMonth())].sort((a,b)=>a[0]-b[0]).map(([m,gg])=>({m,t:sumB(gg)})).filter(x=>x.t.pa>0);
+  if(ms.length>1){const ok=ms.filter(x=>x.t.pa>=10);const best=(ok.length?ok:ms).slice().sort((a,b)=>b.t.ops-a.t.ops)[0];const mx=Math.max(...ms.map(x=>x.t.ops||0),.1);
+    C.push(slide('paper','OPS by month',`<h2>${MONTH[best.m]} was your month.</h2><div class="sub">${f3(best.t.ops)} OPS, ${best.t.h}-for-${best.t.ab}.</div><div class="sp"></div><div class="months">${ms.map(x=>`<div class="${x===best?'best':''}"><b>${f3(x.t.ops)}</b><i style="height:${Math.max(4,(x.t.ops||0)/mx*72)}%"></i><span>${MON[x.m]}</span></div>`).join('')}</div>`+quip(fill(pick('mon',['{m} was your month. The rest were warm-ups.','Something about the {m} air.','You and {m}: name a better duo.']),{m:MONTH[best.m]}))));}
+}
+
+// ---------- roasts: find the stat (per inning or per plate appearance) where the player ranks worst in D1, then roast it
+function worst(cands){
+  // cands: [key, value, lowIsGood, label]; badness = share of D1 that was better
+  const cq=PCT?.career||{};let w=null,b=null;
+  for(const [k,v,low,lab] of cands){const r=rank(cq[k],v);if(r==null)continue;const bad=low?r:100-r;
+    if(!w||bad>w.bad)w={k,v,bad,lab};if(!b||bad<b.bad)b={k,v,bad,lab}}
+  return {w,b};
+}
+const ROAST_P={
+  er9:['{v} ERA. Worse than {pct}% of D1. Scoreboard operators knew you by name.','Your ERA was worse than {pct}% of D1 pitchers. Hitters called it a home game every time you pitched.','{v} ERA. Runs came in like it was batting practice.'],
+  h9:['{v} hits per 9 innings. Worse than {pct}% of D1. Hitters treated it like BP.','Allowed {v} hits per 9. Your defense got all its cardio in on your days.','{v} hits per 9, worse than {pct}% of D1. The fielders deserve a thank-you note.'],
+  bb9:['{v} walks per 9. Worse than {pct}% of D1. You weren’t pitching, you were running a shuttle service to first base.','{v} BB/9, worse than {pct}% of D1. The strike zone was more of a suggestion.','Umpires still talk about you. {v} walks per 9 innings.'],
+  hbp9:['One hit batter every {every} innings. Worse than {pct}% of D1. Some call it wild. You call it pitching inside.','{v} hit batters per 9, worse than {pct}% of D1. Hitters wore extra padding when you pitched.'],
+  wp9:['{v} wild pitches per 9. Worse than {pct}% of D1. Your catcher’s knees filed a complaint.','Your catcher blocked more balls than a hockey goalie. {v} wild pitches per 9, worse than {pct}% of D1.'],
+  k9:['{v} strikeouts per 9. Fewer than {pct}% of D1. You pitched to contact. A LOT of contact.','{v} K/9, lower than {pct}% of D1. The K-board collected dust.','Fewer strikeouts per inning than {pct}% of D1. Ground balls are a strategy too.'],
+};
+const BRAG_P={er9:'better ERA',h9:'fewer hits allowed per inning',bb9:'fewer walks per inning',hbp9:'fewer hit batters',wp9:'fewer wild pitches',k9:'more strikeouts per inning'};
+function pitcherRoast(g){
+  const s=sumP(g),ip=s.o/3;
+  if(ip<20)return fill(pick('roast',['{ip} career innings. Elite bullpen catch partner.','{ip} innings. Mostly a dugout energy guy, and a great one.','{ip} career innings. World-class at charting pitches though.']),{ip:ipStr(s.o)});
+  const per=k=>s[k]*27/s.o;
+  const {w,b}=worst([['er9',per('er'),true],['h9',per('h'),true],['bb9',per('bb'),true],['hbp9',per('hbp'),true],['wp9',per('wp'),true],['k9',per('so'),false]]);
+  if(!w)return 'Your stats were too clean to roast. Suspicious.';
+  if(w.bad<50)return `You had ${BRAG_P[b.k]} than ${100-b.bad}% of D1. And you STILL bring it up at Thanksgiving.`;
+  return fill(pick('roast',ROAST_P[w.k]),{v:w.k==='er9'?f2(w.v):w.v.toFixed(1),pct:w.bad,every:(ip/Math.max(s.hbp,1)).toFixed(1)});
+}
+const ROAST_B={
+  bk:['{v} strikeout rate. Worse than {pct}% of D1. The dugout AC thanks you for the breeze.','Struck out more often than {pct}% of D1. The walk back to the dugout was your cardio.'],
+  cavg:['Hit {v}. Lower than {pct}% of D1. Slumps build character, right?','{v} career average, lower than {pct}% of D1. The bat had more splinters than hits.'],
+  cobp:['{v} OBP. Lower than {pct}% of D1. First base was more of a rumor.','{v} on-base percentage. The base paths missed you.'],
+  cslg:['Slugged {v}. Lower than {pct}% of D1. Gap-to-gap is a lifestyle.','{v} slugging, lower than {pct}% of D1. The warning track never learned your name.'],
+  cbb:['{v} walk rate. Lower than {pct}% of D1. Never met a pitch you didn’t like.','Walked less than {pct}% of D1 hitters. Patience is overrated anyway.'],
+};
+const BRAG_B={bk:'a lower strikeout rate',cavg:'a higher average',cobp:'a higher OBP',cslg:'more pop',cbb:'a better eye'};
+function hitterRoast(g){
+  const s=sumB(g);
+  if(s.pa<50)return fill(pick('roast',['{pa} career plate appearances. Elite dugout energy.','{pa} plate appearances. Best seat in the house: the bench.','{pa} career PA. Undefeated in pregame BP, probably.']),{pa:s.pa});
+  const {w,b}=worst([['bk',s.so/s.pa,true],['cavg',s.avg,false],['cobp',s.obp,false],['cslg',s.slg,false],['cbb',s.bb/s.pa,false]]);
+  if(!w)return 'Your stats were too clean to roast. Suspicious.';
+  if(w.bad<50)return `You had ${BRAG_B[b.k]} than ${100-b.bad}% of D1. We get it. You were good.`;
+  const v=w.k==='bk'||w.k==='cbb'?pctS(w.v):f3(w.v);
+  return fill(pick('roast',ROAST_B[w.k]),{v,pct:w.bad});
+}
+
+function summarySlide(P,tr){
+  const g=P.games;let items;
+  if(P.role==='P'){const s=sumP(g);items=[['⚾',ipStr(s.o),'Innings'],['🔥',s.so,'Strikeouts'],['🛡️',f2(s.era),'ERA'],['🧢',s.g,'Appearances'],['📍',tr.states.size,'States played in'],['🚌',Math.round(tr.total).toLocaleString(),'Miles traveled']]}
+  else{const s=sumB(g);items=[['⚾',s.h,'Hits'],['🎯',f3(s.avg),'AVG'],['📈',f3(s.ops),'OPS'],['💣',s.hr,'Home runs'],['📍',tr.states.size,'States played in'],['🚌',Math.round(tr.total).toLocaleString(),'Miles traveled']]}
+  return slide('navy','My college career, wrapped',`<div class="pen">${esc(schoolsText(g))}</div><h2 class="script" style="font-size:calc(var(--s)*15cqw)">${esc(P.name)}</h2><div class="sp"></div><div class="tiles sum">${items.map(([i,v,l])=>`<div><i>${i}</i><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`+quip(pick('sum',['The whole career on one card. Not bad.','Frame it. Post it. Tag @kuzpitching.','Hang this one in the locker room.'])),{diamond:true});
+}
+
+// ---------- deck controls
+const deck=$('#deck');
+const slots=()=>[...deck.querySelectorAll('.slot')];
+function current(){const s=slots(),c=deck.scrollLeft+deck.clientWidth/2;let b=0,bd=1e9;s.forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-c);if(d<bd){bd=d;b=i}});return b}
+let IDX=0,settle=null,driving=false;
+function go(i,instant){const s=slots();if(!s.length)return;IDX=Math.max(0,Math.min(s.length-1,i));const el=s[IDX];
+  driving=true;deck.scrollTo({left:el.offsetLeft-(deck.clientWidth-el.offsetWidth)/2,behavior:instant?'auto':'smooth'});updatePos()}
+function updatePos(){const s=slots();const i=IDX;$('#pos').textContent=s.length?`${i+1} / ${s.length}`:'';const locked=!!(CUR&&!CUR.unlocked&&s[i]?.querySelector('.card[data-locked]'));const b=$('#shareSlide');b.disabled=locked;b.textContent=locked?'🔒 Share another to unlock':'Share this slide';b.style.opacity=locked?.55:1;$('#prev').textContent=i===0?'← Search':'← Back'}
+// a swipe moves the deck by itself: once it settles, follow it
+deck.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{if(!driving)IDX=current();driving=false;updatePos()},140)},{passive:true});
+deck.addEventListener('touchstart',()=>{driving=false},{passive:true});
+function next(){go(IDX+1)}
+function back(){if(IDX===0){showSearch();return}go(IDX-1)}
+function showSearch(){$('#wrap').classList.remove('on');document.body.classList.remove('wrapping');$('#search').style.display='';toast('');
+  if(location.search){history.replaceState(null,'',location.pathname)}}
+$('#send').onclick=async()=>{const url=shareUrl();const text=`${CUR.name}'s College Career Wrapped`;
+  try{if(navigator.share){await navigator.share({title:text,text:'Check out my college career, wrapped. Made by @kuzpitching',url});toast('Sent.');return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied. It opens straight to this Wrapped.')}catch{toast('Copy this link: '+url)}};
+$('#prev').onclick=back;$('#next').onclick=next;
+// tap the slide like a story: left third goes back, the rest goes forward
+deck.addEventListener('click',e=>{if(e.target.closest('a'))return;const r=deck.getBoundingClientRect();
+  (e.clientX<r.left+r.width/3)?back():next()});
+deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
+
+// ---------- images: 9:16 for stories, 4:5 squeezes the same slide for a carousel
+const toast=t=>{$('#toast').textContent=t};
+async function snap(card,fmt){
+  const st=$('#stage');const c=card.cloneNode(true);c.querySelector('.lockmsg')?.remove();
+  if(fmt==='45')c.classList.add('f45');st.innerHTML='';st.appendChild(c);
+  await document.fonts.ready;fitCard(c);
+  try{return await htmlToImage.toBlob(c,{pixelRatio:1080/c.offsetWidth,cacheBust:true})}finally{st.innerHTML=''}
+}
+const fname=(i,fmt)=>`${CUR.name.replace(/[^A-Za-z0-9]+/g,'-')}-college-wrapped-${String(i+1).padStart(2,'0')}${fmt==='45'?'-4x5':''}.png`;
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+function unlock(){if(CUR.unlocked)return;CUR.unlocked=true;setU(CUR.key);CUR.keepIdx=IDX;render(CUR);toast('Unlocked: the school that owns you.')}
+
+$('#shareSlide').onclick=async()=>{
+  const i=IDX;const card=slots()[i]?.querySelector('.card');if(!card)return;
+  if(card.dataset.locked&&!CUR.unlocked){toast('This one\u2019s locked. Share any other slide to unlock it.');return}
+  toast('Getting your slide ready…');
+  try{const blob=await snap(card,'916');const file=new File([blob],fname(i,'916'),{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'My college career, wrapped. Made by @kuzpitching'});toast('Shared. Pick Instagram, then Story.');unlock();return}
+    save(blob,file.name);toast('Saved the image. Open Instagram, start a story, and pick it from your photos.');unlock();
+  }catch(e){if(e&&e.name==='AbortError'){toast('');return}toast('Sharing isn’t available here. Try it on your phone on the live site.')}
+};
+async function downloadAll(fmt){
+  const s=slots();const files=[];toast(`Making ${s.length} images…`);
+  for(let i=0;i<s.length;i++){const c=s[i].querySelector('.card');if(c.dataset.locked)continue;try{const b=await snap(c,fmt);files.push(new File([b],fname(i,fmt),{type:'image/png'}))}catch{}toast(`Making images… ${i+1} of ${s.length}`)}
+  if(!files.length){toast('Could not make the images here. Try it on the live site.');return}
+  try{if(navigator.canShare&&navigator.canShare({files})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files});toast('Choose “Save Images”, then post them as a carousel.');return}}catch(e){if(e&&e.name==='AbortError'){toast('');return}}
+  if(window.JSZip){const z=new JSZip();files.forEach(f=>z.file(f.name,f));save(await z.generateAsync({type:'blob'}),`${CUR.name.replace(/[^A-Za-z0-9]+/g,'-')}-college-wrapped${fmt==='45'?'-4x5':''}.zip`);toast('Downloaded a zip of your slides.')}
+  else{files.forEach(f=>save(f,f.name));toast('Downloaded.')}
+}
+$('#dl45').onclick=()=>downloadAll('45');
+
+}
+</script>
+</body>
+</html>
