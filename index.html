@@ -193,7 +193,11 @@ const MONTH=['January','February','March','April','May','June','July','August','
 let INDEX=[],SCHOOLS={},PCT=null,STATES=null;const cache={};
 // DATA_VERSION: bump this whenever the data folder changes, so every visitor gets the new files right away
 const DATA_VERSION='2026-12-15b';
-const jget=u=>fetch(u+(u.startsWith('data/')?'?v='+DATA_VERSION:'')).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+// tries up to 3 times, so a one-off server hiccup (like right after an update) doesn't break the page
+async function jget(u){const url=u+(u.startsWith('data/')?'?v='+DATA_VERSION:'');let err;
+  for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return await r.json();err=new Error(u+' '+r.status)}catch(e){err=e}
+    await new Promise(z=>setTimeout(z,700*(i+1)))}
+  throw err}
 
 // ---------- art
 const PLATE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h16v9l-8 7-8-7z"/></svg>';
