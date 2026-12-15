@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>College Career Wrapped</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧢</text></svg>">
 <meta name="claude:search" content="College Career Wrapped is a free fan tool where D1 college baseball players search their name and school to get a personalized recap of their career, built from public box scores. It plays as a swipeable deck of Instagram-story-size slides in varsity colors with box-score stat lines, a US map of states played in, witty commentary and a roast, plus share and download buttons for stories and 4:5 carousels. Similar to Spotify Wrapped, for college baseball.">
 <link rel="preload" href="fonts/barlow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/oswald-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style id="fontfaces">@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/oswald-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Oswald";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/oswald-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Yellowtail";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/yellowtail-latin-400-normal.woff2) format("woff2")}</style>
@@ -162,7 +163,8 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .map{position:relative;z-index:1;width:100%}
 .f45 .map{width:82%;align-self:center}
 .map path{fill:currentColor;opacity:.14;stroke:var(--board);stroke-width:1.3}
-.map path.on{fill:var(--ac);opacity:1}
+.map path.on{fill:var(--ac);opacity:1;transition:fill .7s ease,opacity .7s ease}
+.map.anim path.on:not(.lit){fill:currentColor;opacity:.14}
 /* ticket stub */
 .ticket{position:relative;z-index:1;background:var(--paper);color:#14213a;border-radius:2.4cqw;padding:calc(var(--s)*4cqw) 5cqw;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3cqw;border:.6cqw dashed #14213a}
 .ticket b{display:block;font:800 calc(var(--s)*3cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a5f4e}
@@ -264,7 +266,7 @@ async function build(ids,role){
   games.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const key=ids.slice().sort().join('+')+':'+role;
   SEED=name+role;
-  CUR={name,role,games,key,ids,unlocked:getU(key)};render(CUR);
+  mapTimers.forEach(clearTimeout);mapTimers=[];CUR={name,role,games,key,ids,unlocked:getU(key)};render(CUR);
 }
 function getU(k){try{return localStorage.getItem('cw-unlock-'+k)==='1'}catch{return false}}
 function setU(k){try{localStorage.setItem('cw-unlock-'+k,'1')}catch{}}
@@ -296,7 +298,7 @@ function travel(g){
     if(x.home&&x.home[0]!=null){const d=miles([x.home[0],x.home[1]],ll);if(!far||d>far.d)far={d,x}}}
   return {total,far,states:new Set(g.filter(x=>x.loc).map(x=>x.loc[1]))}
 }
-const mapSvg=st=>`<svg class="map" viewBox="0 0 975 610" role="img" aria-label="US map with ${st.size} states highlighted">${Object.entries(STATES||{}).map(([k,d])=>`<path d="${d}" class="${st.has(k)?'on':''}"/>`).join('')}</svg>`;
+const mapSvg=(st,still)=>{const order=[...st];return `<svg class="map${still?'':' anim'}" viewBox="0 0 975 610" role="img" aria-label="US map with ${st.size} states highlighted">${Object.entries(STATES||{}).map(([k,d])=>st.has(k)?`<path d="${d}" class="on" data-o="${order.indexOf(k)}"/>`:`<path d="${d}"/>`).join('')}</svg>`};
 
 function confLine(diff,isP){
   const a=Math.abs(diff);const even=isP?.5:.05,big=isP?3:.3;
@@ -316,7 +318,7 @@ function render(P){
   if(isP)pitcherSlides(P,C);else hitterSlides(P,C);
   // map
   const n=tr.states.size;
-  C.push(slide('board',isP?'States pitched in':'States played in',`<div class="hero">${n}</div><div class="sub">${n===1?'state':'states'} across ${g.length} ${isP?'appearances':'games'}.</div><div class="sp"></div>${mapSvg(tr.states)}`+quip(pick('states',n>=10?[`${n} states. Your bus driver deserves a ring.`,'More stamps than a passport.',`${n} states and you still can’t pick a favorite gas station.`]:n>=5?[`${n} states. Road trips, gas station snacks, repeat.`,'Enough travel to have strong opinions about hotel waffles.','Seen the country through a bus window. Mostly I-95.']:['Kept it regional. Home cooking matters.','Short bus rides, more sleep. Smart.','Who needs plane tickets when the rivals are an hour away?']))));
+  C.push(slide('board',isP?'States pitched in':'States played in',`<div class="hero" data-count="${n}">${P.mapPlayed?n:0}</div><div class="sub">${n===1?'state':'states'} across ${g.length} ${isP?'appearances':'games'}.</div><div class="sp"></div>${mapSvg(tr.states,P.mapPlayed)}`+quip(pick('states',n>=10?[`${n} states. Your bus driver deserves a ring.`,'More stamps than a passport.',`${n} states and you still can’t pick a favorite gas station.`]:n>=5?[`${n} states. Road trips, gas station snacks, repeat.`,'Enough travel to have strong opinions about hotel waffles.','Seen the country through a bus window. Mostly I-95.']:['Kept it regional. Home cooking matters.','Short bus rides, more sleep. Smart.','Who needs plane tickets when the rivals are an hour away?']))));
   // trip
   if(tr.far){const x=tr.far.x;const mi=Math.round(tr.far.d);
     C.push(slide('clay','Furthest trip',`<div class="hero">${mi.toLocaleString()}<small> mi</small></div><div class="sub">from campus, vs ${esc(x.opp)}, ${nice(x.date)}.</div><div class="sp"></div><div class="ticket"><div><b>Departed</b><span>${esc(x.home?.[2]||x.school)}</span></div><em>✈</em><div class="r"><b>Arrived</b><span>${esc(x.loc[0])}</span></div></div>`+quip(pick('trip',mi>=1500?[`${mi.toLocaleString()} miles for a ballgame. Worth it.`,'Cross-country for one series. The per diem was not enough.','Somebody had to carry the sunflower seeds that far.']:mi>=500?['A real road trip. Bus movies included.','Far enough to need two playlists.','Long enough to finish homework. You didn’t, though.']:['Furthest trip was still a day trip. Respect the commute.','Never far from home. Mom made it to every game.','Local legend. Literally.']))));}
@@ -457,15 +459,23 @@ function current(){const s=slots(),c=deck.scrollLeft+deck.clientWidth/2;let b=0,
 let IDX=0,settle=null,driving=false;
 function go(i,instant){const s=slots();if(!s.length)return;IDX=Math.max(0,Math.min(s.length-1,i));const el=s[IDX];
   driving=true;deck.scrollTo({left:el.offsetLeft-(deck.clientWidth-el.offsetWidth)/2,behavior:instant?'auto':'smooth'});updatePos()}
-function updatePos(){const s=slots();const i=IDX;$('#pos').textContent=s.length?`${i+1} / ${s.length}`:'';const locked=!!(CUR&&!CUR.unlocked&&s[i]?.querySelector('.card[data-locked]'));const b=$('#shareSlide');b.disabled=locked;b.textContent=locked?'🔒 Share another to unlock':'Share this slide';b.style.opacity=locked?.55:1;$('#prev').textContent=i===0?'← Search':'← Back'}
+function updatePos(){const s=slots();const i=IDX;playMap(s[i]?.querySelector('.card'));$('#pos').textContent=s.length?`${i+1} / ${s.length}`:'';const locked=!!(CUR&&!CUR.unlocked&&s[i]?.querySelector('.card[data-locked]'));const b=$('#shareSlide');b.disabled=locked;b.textContent=locked?'🔒 Share another to unlock':'Share this slide';b.style.opacity=locked?.55:1;$('#prev').textContent=i===0?'← Search':'← Back'}
 // a swipe moves the deck by itself: once it settles, follow it
 deck.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{if(!driving)IDX=current();driving=false;updatePos()},140)},{passive:true});
 deck.addEventListener('touchstart',()=>{driving=false},{passive:true});
+// States slide: states fade in one at a time (in the order you first played there) while the number counts up, about 5 seconds total
+let mapTimers=[];
+function playMap(card){const svg=card?.querySelector('.map.anim');if(!svg||svg.dataset.playing||!CUR)return;svg.dataset.playing='1';CUR.mapPlayed=true;
+  const ps=[...svg.querySelectorAll('path.on')].sort((a,b)=>a.dataset.o-b.dataset.o);const hero=card.querySelector('[data-count]');const n=ps.length;
+  const done=()=>{ps.forEach(p=>p.classList.add('lit'));hero.textContent=n};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!n){done();return}
+  const step=n>1?4200/(n-1):0;
+  ps.forEach((p,i)=>mapTimers.push(setTimeout(()=>{p.classList.add('lit');hero.textContent=i+1},300+i*step)))}
 function next(){go(IDX+1)}
 function back(){if(IDX===0){showSearch();return}go(IDX-1)}
 function showSearch(){$('#wrap').classList.remove('on');document.body.classList.remove('wrapping');$('#search').style.display='';toast('');
   // start fresh: forget the last player so the next search builds only the new pick
-  picked.clear();renderGo();$('#q').value='';search();$('#deck').innerHTML='';CUR=null;
+  mapTimers.forEach(clearTimeout);mapTimers=[];picked.clear();renderGo();$('#q').value='';search();$('#deck').innerHTML='';CUR=null;
   if(location.search){history.replaceState(null,'',location.pathname)}}
 $('#send').onclick=async()=>{const url=shareUrl();const text=`${CUR.name}'s College Career Wrapped`;
   try{if(navigator.share){await navigator.share({title:text,text:'Check out my college career, wrapped. Made by @kuzpitching',url});toast('Sent.');return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -487,7 +497,7 @@ async function fontCSS(){if(FONTCSS)return FONTCSS;const css=$('#fontfaces').tex
   return FONTCSS=css.replace(/fonts\/[\w-]+\.woff2/g,u=>map[u])}
 async function snap(card,fmt){
   const st=$('#stage');const c=card.cloneNode(true);c.querySelector('.lockmsg')?.remove();
-  if(fmt==='45')c.classList.add('f45');st.innerHTML='';st.appendChild(c);
+  if(fmt==='45')c.classList.add('f45');c.querySelectorAll('.map path.on').forEach(p=>p.classList.add('lit'));c.querySelectorAll('[data-count]').forEach(h=>h.textContent=h.dataset.count);st.innerHTML='';st.appendChild(c);
   await document.fonts.ready;fitCard(c);
   try{return await htmlToImage.toBlob(c,{pixelRatio:1080/c.offsetWidth,fontEmbedCSS:await fontCSS(),skipFonts:false})}finally{st.innerHTML=''}
 }
