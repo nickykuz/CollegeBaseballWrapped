@@ -192,7 +192,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let INDEX=[],SCHOOLS={},PCT=null,STATES=null;const cache={};
 // DATA_VERSION: bump this whenever the data folder changes, so every visitor gets the new files right away
-const DATA_VERSION='2026-12-15b';
+const DATA_VERSION='2026-12-16a';
 // tries up to 3 times, so a one-off server hiccup (like right after an update) doesn't break the page
 async function jget(u){const url=u+(u.startsWith('data/')?'?v='+DATA_VERSION:'');let err;
   for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return await r.json();err=new Error(u+' '+r.status)}catch(e){err=e}
@@ -245,8 +245,9 @@ const f2=v=>isFinite(v)?v.toFixed(2):'—';
 const f3=v=>isFinite(v)?v.toFixed(3).replace(/^0/,''):'—';
 const pctS=v=>isFinite(v)?(v*100).toFixed(1)+'%':'—';
 function rank(q,v){if(!q||!isFinite(v))return null;let lo=0,hi=100;while(lo<hi){const m=(lo+hi)>>1;if(q[m]<v)lo=m+1;else hi=m}return lo}
-const day=d=>new Date(d+'T12:00:00');
-const nice=d=>{const x=day(d);return `${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}`};
+const day=d=>new Date(String(d).replace(/\(\d+\)/,'').slice(0,10)+'T12:00:00');
+const okDay=d=>!isNaN(day(d));
+const nice=d=>{const x=day(d);return isNaN(x)?'date unknown':`${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}`};
 function miles(a,b){const r=Math.PI/180,la1=a[0]*r,la2=b[0]*r,dl=(b[1]-a[1])*r;const h=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)**2;return 3958.8*2*Math.asin(Math.sqrt(h))}
 function sumP(g){const s={g:g.length,gs:0,o:0,h:0,r:0,er:0,bb:0,so:0,hbp:0,wp:0,bf:0,bfOk:true,sv:0};for(const x of g){s.gs+=x.gs;s.o+=x.o;s.h+=x.h;s.r+=x.r;s.er+=x.er;s.bb+=x.bb;s.so+=x.so;s.hbp+=x.hbp;s.wp+=x.wp;if(x.bf<0)s.bfOk=false;else s.bf+=x.bf;if(x.dec==='S')s.sv++}s.era=era(s.er,s.o);return s}
 function sumB(g){const s={g:g.length,ab:0,r:0,h:0,rbi:0,d:0,t:0,hr:0,bb:0,hbp:0,sh:0,sf:0,so:0,sb:0};for(const x of g)for(const k in s)if(k!=='g')s[k]+=x[k];s.pa=s.ab+s.bb+s.hbp+s.sh+s.sf;s.avg=s.ab?s.h/s.ab:NaN;s.obp=(s.ab+s.bb+s.hbp+s.sf)?(s.h+s.bb+s.hbp)/(s.ab+s.bb+s.hbp+s.sf):NaN;s.slg=s.ab?(s.h+s.d+2*s.t+3*s.hr)/s.ab:NaN;s.ops=s.obp+s.slg;return s}
@@ -292,7 +293,7 @@ function boxTable(lab,cols,vals,per=6){let rows='';for(let i=0;i<cols.length;i+=
 const pBox=(lab,t)=>boxTable(lab,['G','GS','IP','H','R','ER','BB','K','HBP','ERA'],[t.g,t.gs,ipStr(t.o),t.h,t.r,t.er,t.bb,t.so,t.hbp,f2(t.era)],5);
 const bBox=(lab,t)=>boxTable(lab,['G','AB','R','H','2B','3B','HR','RBI','BB','K','AVG','OPS'],[t.g,t.ab,t.r,t.h,t.d,t.t,t.hr,t.rbi,t.bb,t.so,f3(t.avg),f3(t.ops)],6);
 
-const short=d=>{const x=day(d);return `${x.getMonth()+1}/${x.getDate()}/${String(x.getFullYear()).slice(2)}`};
+const short=d=>{const x=day(d);return isNaN(x)?'—':`${x.getMonth()+1}/${x.getDate()}/${String(x.getFullYear()).slice(2)}`};
 function logTable(lab,cols,rows){return `<div class="box log story"><div class="lab">${esc(lab)}</div><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}
 const pLog=(lab,gg)=>logTable(lab,['Date','Opp','IP','H','ER','BB','K'],gg.slice(0,5).map(x=>[short(x.date),x.opp,ipStr(x.o),x.h,x.er,x.bb,x.so]));
 const pMeet=(gg)=>logTable(gg.length>5?'Last 5 meetings':'Every meeting',['Date','Site','IP','H','ER','BB','K'],gg.slice(-5).map(x=>[short(x.date),x.ha==='H'?'Home':x.ha==='N'?'Neutral':'Road',ipStr(x.o),x.h,x.er,x.bb,x.so]));
