@@ -105,6 +105,8 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .dls .dlb{background:var(--paper);color:#111;border:0;border-radius:999px;padding:8px 22px;font:800 17px "Barlow Condensed",sans-serif;min-height:44px;width:min(94vw,460px)}
 .toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;margin:0;padding:8px 14px;border-radius:12px;background:rgba(11,18,32,.92);color:var(--ink);font-size:14px;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .45s}
 .toast.show{opacity:1}
+.ready{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,440px);z-index:6;background:#0f1a2e;border:1.5px solid var(--gold);border-radius:16px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ready[hidden]{display:none}.ready p{grid-column:1/-1;margin:0;font-weight:700;text-align:center}.ready .btn{min-height:46px}.ready .ghost{min-height:46px}
 .note{max-width:520px;margin:8px auto 0;padding:0 16px;color:var(--mute);font-size:13px;text-align:center}
 #stage{position:fixed;left:-10000px;top:0;width:540px}
 </style>
@@ -114,6 +116,7 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
   <div class="ctl"><button class="ghost" id="prev">← Back</button><button class="share" id="shareSlide">Share this slide</button><button class="ghost" id="next">Next →</button></div>
   <div class="dls"><button class="dlb" id="dl45">⬇ Save IG Carousel (4:5)</button></div>
   <p class="toast" id="toast" role="status"></p>
+  <div class="ready" id="ready" hidden><p id="readyMsg">Your image is ready.</p><button class="btn" id="readyGo">Share or save</button><button class="ghost" id="readyX">Not now</button></div>
   <p class="note" id="srcnote" hidden></p>
 </section>
 <div id="stage" aria-hidden="true"></div>
@@ -666,7 +669,7 @@ async function listImage(){
     const pr=Math.min(1080*cols/w,Math.sqrt(16e6/(w*h)),16000/h,16000/w);
     const blob=await htmlToImage.toBlob(c,{pixelRatio:pr,fontEmbedCSS:await fontCSS()});
     const file=new File([blob],`${P.name.replace(/[^A-Za-z0-9]+/g,'-')}-future-pros-faced.png`,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file]});toast('Choose “Save Image” to keep it.');}
+    if(canShareFiles([file])){await shareFiles([file],{msg:'Your full list is ready.',done:()=>toast('Saved or sent.')})}
     else{save(blob,file.name);toast('Downloaded your full list.')}
   }catch(e){if(e&&e.name==='AbortError'){toast('');return}toast('Couldn’t make the image here. Try it on the live site.')}finally{st.innerHTML='';st.style.width=''}
 }
@@ -708,7 +711,7 @@ function fly(card){const g=card.querySelector('.flight'),trip=card.querySelector
     path.style.strokeDashoffset=`${L*(1-e)}`;if(t<1)requestAnimationFrame(step);else{path.style.strokeDasharray='';path.style.strokeDashoffset=''}})(t0)}
 function next(){go(IDX+1)}
 function back(){if(IDX===0){showSearch();return}go(IDX-1)}
-function showSearch(){$('#wrap').classList.remove('on');document.body.classList.remove('wrapping');$('#search').style.display='';toast('');
+function showSearch(){$('#ready').hidden=true;$('#wrap').classList.remove('on');document.body.classList.remove('wrapping');$('#search').style.display='';toast('');
   // start fresh: forget the last player so the next search builds only the new pick
   mapTimers.forEach(clearTimeout);mapTimers=[];picked.clear();renderGo();$('#q').value='';search();$('#deck').innerHTML='';CUR=null;
   if(location.search){history.replaceState(null,'',location.pathname)}}
@@ -726,6 +729,16 @@ let toastT=null;
 // pop-ups fade on their own after a few seconds (progress messages stay until the job is done)
 function toast(t,stay){const el=$('#toast');clearTimeout(toastT);if(!t){el.classList.remove('show');return}
   el.textContent=t;el.classList.add('show');if(!stay)toastT=setTimeout(()=>el.classList.remove('show'),3200)}
+// iPhone share sheet (Messages, apps, Copy, Save Image). It only opens straight from a tap, so when making the
+// image took a while we show a "ready" button and open the sheet from that tap.
+const canShareFiles=files=>!!(navigator.canShare&&navigator.canShare({files})&&(navigator.maxTouchPoints>0||/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)));
+function shareFiles(files,{text,msg,done}={}){
+  const open=async()=>{try{await navigator.share(text?{files,text}:{files});done&&done()}catch(e){if(e&&e.name==='NotAllowedError')return offer();if(!(e&&e.name==='AbortError'))toast('Couldn’t open sharing here.')}};
+  const offer=()=>{toast('');$('#readyMsg').textContent=msg||'Your image is ready.';$('#ready').hidden=false;
+    $('#readyGo').onclick=()=>{$('#ready').hidden=true;navigator.share(text?{files,text}:{files}).then(()=>done&&done()).catch(e=>{if(!(e&&e.name==='AbortError'))toast('Couldn’t open sharing here.')})};
+    $('#readyX').onclick=()=>{$('#ready').hidden=true}};
+  return open();
+}
 let FONTCSS=null;
 async function fontCSS(){if(FONTCSS)return FONTCSS;const css=$('#fontfaces').textContent;const urls=[...new Set(css.match(/fonts\/[\w-]+\.woff2/g))];
   const map={};await Promise.all(urls.map(async u=>{const b=await (await fetch(u)).blob();map[u]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}));
@@ -745,7 +758,7 @@ $('#shareSlide').onclick=async()=>{
   if(card.dataset.locked&&!CUR.unlocked){toast('This one\u2019s locked. Share any other slide to unlock it.');return}
   toast('Getting your slide ready…',1);
   try{const blob=await snap(card,'916');const file=new File([blob],fname(i,'916'),{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'My college career, wrapped. Made by @kuzpitching'});toast('Shared. Pick Instagram, then Story.');unlock();return}
+    if(canShareFiles([file])){await shareFiles([file],{text:'My college career, wrapped. Made by @kuzpitching',msg:'Your slide is ready.',done:()=>{toast('Shared. Pick Instagram, then Story.');unlock()}});return}
     save(blob,file.name);toast('Saved the image. Open Instagram, start a story, and pick it from your photos.');unlock();
   }catch(e){if(e&&e.name==='AbortError'){toast('');return}toast('Sharing isn’t available here. Try it on your phone on the live site.')}
 };
@@ -753,7 +766,7 @@ async function downloadAll(fmt){
   const s=slots();const files=[];toast(`Making ${s.length} images…`,1);
   for(let i=0;i<s.length;i++){const c=s[i].querySelector('.card');if(c.dataset.locked)continue;try{const b=await snap(c,fmt);files.push(new File([b],fname(i,fmt),{type:'image/png'}))}catch{}toast(`Making images… ${i+1} of ${s.length}`,1)}
   if(!files.length){toast('Could not make the images here. Try it on the live site.');return}
-  try{if(navigator.canShare&&navigator.canShare({files})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files});toast('Choose “Save Images”, then post them as a carousel.');return}}catch(e){if(e&&e.name==='AbortError'){toast('');return}}
+  if(canShareFiles(files)){await shareFiles(files,{msg:`Your ${files.length} carousel images are ready.`,done:()=>toast('Choose “Save Images”, then post them as a carousel.')});return}
   if(window.JSZip){const z=new JSZip();files.forEach(f=>z.file(f.name,f));save(await z.generateAsync({type:'blob'}),`${CUR.name.replace(/[^A-Za-z0-9]+/g,'-')}-college-wrapped${fmt==='45'?'-4x5':''}.zip`);toast('Downloaded a zip of your slides.')}
   else{files.forEach(f=>save(f,f.name));toast('Downloaded.')}
 }
