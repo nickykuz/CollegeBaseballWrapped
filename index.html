@@ -227,7 +227,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let INDEX=[],SCHOOLS={},PCT=null,STATES=null;const cache={};
 // DATA_VERSION: bump this whenever the data folder changes, so every visitor gets the new files right away
-const DATA_VERSION='2026-12-16c';
+const DATA_VERSION='2026-12-17a';
 // tries up to 3 times, so a one-off server hiccup (like right after an update) doesn't break the page
 async function jget(u){const url=u+(u.startsWith('data/')?'?v='+DATA_VERSION:'');let err;
   for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return await r.json();err=new Error(u+' '+r.status);if(r.status===404)break}catch(e){err=e}
@@ -546,7 +546,7 @@ function vsSlide(P,C){
   let lines;
   if(isP)lines=!isFinite(d)?['The pros barely got to see you. Their loss.']:d<=-.03?['You pitched better against future pros. Talent recognizes talent.','Saved the good stuff for the guys with scouts in the stands.','Big names, small numbers. That’s a big-game arm.']:d>=.03?['Future pros hit you like they already had the contract.','Let’s just say the scouts in the stands got good video.','You made a lot of draft highlight reels. Not yours.']:['Same pitcher against everybody. Pros included. That’s respect.','Didn’t care who was in the box. Neither did the results.','Future MLB or future accountant, you treated them the same.'];
   else lines=!isFinite(d)?['Barely saw any pro arms. Somebody check the schedule.']:d>=.03?['You hit better off future pros. Bring on the velocity.','Big arms, bigger swings. The radar gun didn’t scare you.','You saved your best at-bats for the guys with agents.']:d<=-.03?['Future pros had your number. To be fair, they had everybody’s.','Velocity: 1. You: 0. Moving on.','The pro arms made you look like you were facing pros. Fair.']:['Same hitter against everybody. Pro arms included.','Didn’t matter who was throwing. You were the same guy.','Future MLB arm or Tuesday starter, same at-bat.'];
-  C.push(slide('navy',isP?'Vs the best':'Vs the best arms',`<h2>${mlb?`${mlb[1][0]} PA vs future big leaguers.`:'How you did vs future pros.'}</h2><div class="sub">${isP?'Opponents’ line by where they ended up.':'Your line by where the pitchers ended up.'} AVG by draft spot below.</div><div class="sp"></div>${tbl}${strip}<button class="cbtn noexp" data-act="csv">⬇ Download the full list</button>`+quip(pick('vsb',lines))));
+  C.push(slide('navy',isP?'Vs the best':'Vs the best arms',`<h2>${mlb?`${mlb[1][0]} PA vs future big leaguers.`:'How you did vs future pros.'}</h2><div class="sub">${isP?'Opponents’ line by where they ended up':'Your line by where the pitchers ended up'}, from play-by-play. AVG by draft spot below.</div><div class="sp"></div>${tbl}${strip}<button class="cbtn noexp" data-act="csv">⬇ Download the full list</button>`+quip(pick('vsb',lines))));
 }
 
 function proSlide(P,C){
