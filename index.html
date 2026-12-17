@@ -673,14 +673,6 @@ async function listImage(){
     else{save(blob,file.name);toast('Downloaded your full list.')}
   }catch(e){if(e&&e.name==='AbortError'){toast('');return}toast('Couldn’t make the image here. Try it on the live site.')}finally{st.innerHTML='';st.style.width=''}
 }
-function downloadCSV(){
-  const P=CUR;if(!P||!P.mu)return;const isP=P.role==='P';const es=(isP?P.mu.P:P.mu.B).slice().sort((a,b)=>proSort(a,b)||b[2]-a[2]);
-  const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v;
-  const head=[isP?'Hitter':'Pitcher','School','Highest level','Draft / signed','All-American','PA','AB','H','2B','3B','HR','BB','HBP','K','AVG'];
-  const rows=es.map(e=>[e[1],e[0],LVN[e[11]]||'',e[12]||'',e[13]?'Yes':'',e[2],e[3],e[4],e[5],e[6],e[7],e[8],e[9],e[10],f3(tAVG(e.slice(2,11)))]);
-  const csv=[head,...rows].map(r=>r.map(q).join(',')).join('\n');
-  save(new Blob([csv],{type:'text/csv'}),`${P.name.replace(/[^A-Za-z0-9]+/g,'-')}-pros-faced.csv`);toast('Downloaded the full list.');
-}
 
 // ---------- deck controls
 const deck=$('#deck');
