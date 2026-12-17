@@ -45,6 +45,16 @@ button,input{font:inherit}button{cursor:pointer}
 #results .tag{margin-left:auto;font:600 13px "Barlow Condensed",sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);flex:none}
 .meta2{margin-top:28px;padding-top:16px;border-top:2px dashed var(--line)}.meta2 .hint{margin-top:0}
 .divs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.divs span{border:1.5px dashed var(--line);border-radius:999px;padding:5px 12px;font:600 15px "Barlow Condensed",sans-serif;color:var(--mute)}.divs .live{border:1.5px solid var(--gold);color:var(--gold)}
+.presented{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"pb pb" "img txt";align-items:center;column-gap:14px;row-gap:4px;margin-top:12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#0f1a2e;color:var(--ink);text-decoration:none}
+.presented:hover{border-color:var(--gold)}
+.presented .pb{grid-area:pb;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.presented img{grid-area:img;width:124px;height:auto;display:block;background:#fff;border-radius:8px;padding:5px 8px;box-sizing:content-box}
+.presented .pt{grid-area:txt;font-size:13px;line-height:1.3;color:#c9c2b0}.presented .pt b{display:block;font:700 15px/1.2 Barlow,sans-serif;color:var(--paper)}
+.faqbtn{margin-top:10px;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 16px;min-height:40px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.faqbtn[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+.faq{margin-top:8px;display:grid;gap:6px}.faq[hidden]{display:none}
+.faq details{border:1.5px solid var(--line);border-radius:12px;background:#0f1a2e;padding:10px 14px}
+.faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 2px;color:#d9d4c9;font-size:15px}
 .miss{margin:10px 2px 0;color:#c9c2b0;font-size:14px;line-height:1.45}.miss b{color:var(--paper)}
 .empty,.hint{color:var(--mute);margin-top:12px;font-size:15px}
 .go{display:none;margin-top:16px;gap:10px;flex-wrap:wrap}.go.on{display:flex}
@@ -56,7 +66,16 @@ button,input{font:inherit}button{cursor:pointer}
     <h1>Your college baseball career, <em>wrapped.</em></h1>
     <p class="lede">Search your name, pick your school, and turn every college inning or at-bat you played into story-size slides you can post.</p>
     <div class="field"><input id="q" type="search" placeholder="Search your name" autocomplete="off" aria-label="Search your name"></div>
+    <a class="presented" href="https://advancedtherapyperformance.com/" target="_blank" rel="noopener" aria-label="Presented by Advanced Therapy and Performance, Elite Baseball Performance Training">
+      <span class="pb">Presented by</span><img src="atp-logo.png" alt="Advanced Therapy and Performance" width="480" height="156"><span class="pt"><b>Advanced Therapy &amp; Performance</b>Elite Baseball Performance Training ↗</span></a>
     <p class="miss"><b>Can’t find yourself?</b> We can only include games whose box scores were posted online. Some schools and seasons are missing (mostly 2014–2018 at smaller programs), so not every player is here, and some careers may be missing games.</p>
+    <button class="faqbtn" id="faqbtn" aria-expanded="false" aria-controls="faq">FAQ</button>
+    <div class="faq" id="faq" hidden>
+      <details><summary>Why can’t I find my name?</summary><p>The data is from 2014-2026. Any seasons played before that are not represented.</p></details>
+      <details><summary>Will you be adding pre-2014 seasons?</summary><p>Not at this time.</p></details>
+      <details><summary>Does this include summer ball, D2, D3, NAIA, or junior college stats?</summary><p>At this time, it only includes D1 stats.</p></details>
+      <details><summary>Can you fix mine?</summary><p>Unfortunately, no. I’m a baseball coach, not Geek Squad. If something looks wrong, just know I tried my best.</p></details>
+    </div>
     <ul id="results"></ul>
     <p class="empty" id="empty" hidden></p>
     <div class="go" id="go"></div>
@@ -164,6 +183,11 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .f45 .map{width:82%;align-self:center}
 .map path{fill:currentColor;opacity:.14;stroke:var(--board);stroke-width:1.3}
 .map path.on{fill:var(--ac);opacity:1;transition:fill .7s ease,opacity .7s ease}
+.trip{position:relative;z-index:1;display:flex;flex-direction:column;gap:inherit;transition:opacity .9s ease}.trip.pend{opacity:0}
+.flight{transition:opacity .4s}.flight.pend{opacity:0}
+.flight .fl{fill:none;stroke:#fff;stroke-width:3.5;stroke-dasharray:9 8;opacity:.95}
+.flight .ap{fill:var(--board);stroke:#fff;stroke-width:3.5}
+.flight .dot{fill:#e2433b;stroke:#fff;stroke-width:4}
 .map.anim path.on:not(.lit){fill:currentColor;opacity:.14}
 /* ticket stub */
 .ticket{position:relative;z-index:1;background:var(--paper);color:#14213a;border-radius:2.4cqw;padding:calc(var(--s)*4cqw) 5cqw;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3cqw;border:.6cqw dashed #14213a}
@@ -214,6 +238,10 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .t-paper .cbtn{color:var(--paper)}
 .f45 .noexp{display:none}
 .ticket.mini{padding:calc(var(--s)*2.6cqw) 4cqw}
+.follow{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.2cqw;text-decoration:none;background:#14213a;color:var(--paper);border-radius:4cqw;padding:calc(var(--s)*4.4cqw) 5cqw;box-shadow:0 1.2cqw 0 rgba(20,33,58,.25)}
+.follow b{font:700 calc(var(--s)*8.2cqw)/1 Oswald,sans-serif;letter-spacing:.01em}
+.follow span{font:800 calc(var(--s)*4.2cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.follow:active{transform:translateY(.5cqw);box-shadow:0 .6cqw 0 rgba(20,33,58,.25)}
 .pen{position:relative;z-index:1;align-self:flex-start;background:var(--ac);color:#14213a;font:800 calc(var(--s)*3.6cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:1.4cqw 6cqw 1.4cqw 3cqw;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)}
 </style>
 
@@ -258,6 +286,7 @@ function search(){
   empty.hidden=hits.length>0;empty.textContent='No one by that name. Your box scores may not have been posted online, or try just your last name. D1 only for now; D2, D3 and JUCO under construction 🚧';
 }
 $('#q').addEventListener('input',search);
+$('#faqbtn').onclick=()=>{const f=$('#faq'),b=$('#faqbtn');f.hidden=!f.hidden;b.setAttribute('aria-expanded',String(!f.hidden))};
 $('#results').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?picked.add(e.target.value):picked.delete(e.target.value);renderGo()});
 function renderGo(){
   const go=$('#go');if(!picked.size){go.classList.remove('on');go.innerHTML='';return}
@@ -341,7 +370,15 @@ function travel(g){
     if(x.home&&x.home[0]!=null){const d=miles([x.home[0],x.home[1]],ll);if(!far||d>far.d)far={d,x}}}
   return {total,far,states:new Set(g.filter(x=>x.loc).map(x=>x.loc[1]))}
 }
-const mapSvg=(st,still)=>{const order=[...st];return `<svg class="map${still?'':' anim'}" viewBox="0 0 975 610" role="img" aria-label="US map with ${st.size} states highlighted">${Object.entries(STATES||{}).map(([k,d])=>st.has(k)?`<path d="${d}" class="on" data-o="${order.indexOf(k)}"/>`:`<path d="${d}"/>`).join('')}</svg>`};
+// lat/lon -> point on the 975x610 US map (Albers USA, lower 48)
+function albers(lat,lon){const r=Math.PI/180,s0=Math.sin(29.5*r),n=(s0+Math.sin(45.5*r))/2,c=1+s0*(2*n-s0),r0=Math.sqrt(c)/n;
+  const raw=(l,f)=>{const rr=Math.sqrt(c-2*n*Math.sin(f))/n;return [rr*Math.sin(l*n),r0-rr*Math.cos(l*n)]};
+  const k=1300,o=raw(-0.6*r,38.7*r),p=raw((lon+96)*r,lat*r);return [487.5+(p[0]-o[0])*k,305-(p[1]-o[1])*k]}
+const lower48=(lat,lon)=>lat>24&&lat<50&&lon>-125&&lon<-66;
+function flightSvg(f,still){if(!f)return '';const [a,b]=f;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  let nx=-dy/L,ny=dx/L;if(ny>0){nx=-nx;ny=-ny}const bend=Math.min(160,L*.28),cx=mx+nx*bend,cy=my+ny*bend;const fx=v=>v.toFixed(1);
+  return `<g class="flight${still?'':' pend'}"><path class="fl" d="M${fx(a[0])} ${fx(a[1])} Q${fx(cx)} ${fx(cy)} ${fx(b[0])} ${fx(b[1])}"/><circle class="ap" cx="${fx(a[0])}" cy="${fx(a[1])}" r="7"/><circle class="ap" cx="${fx(b[0])}" cy="${fx(b[1])}" r="7"/><circle class="dot" cx="${fx(still?b[0]:a[0])}" cy="${fx(still?b[1]:a[1])}" r="11" data-x="${fx(b[0])}" data-y="${fx(b[1])}"/></g>`}
+const mapSvg=(st,still,flight)=>{const order=[...st];return `<svg class="map${still?'':' anim'}" viewBox="0 0 975 610" role="img" aria-label="US map with ${st.size} states highlighted">${Object.entries(STATES||{}).map(([k,d])=>st.has(k)?`<path d="${d}" class="on" data-o="${order.indexOf(k)}"/>`:`<path d="${d}"/>`).join('')}${flightSvg(flight,still)}</svg>`};
 
 function confLine(diff,isP){
   const a=Math.abs(diff);const even=isP?.5:.05,big=isP?3:.3;
@@ -362,18 +399,19 @@ function render(P){
   vsSlide(P,C);proListSlides(P,C);
   // map
   const n=tr.states.size;
-  let trip='';
+  let trip='',flight=null;
   if(tr.far){const x=tr.far.x;const mi=Math.round(tr.far.d);
-    trip=`<div class="sub">Furthest trip: <b>${mi.toLocaleString()} mi</b> from campus, vs ${esc(x.opp)}, ${nice(x.date)}.</div><div class="ticket mini"><div><b>Departed</b><span>${esc(x.home?.[2]||x.school)}</span></div><em>✈</em><div class="r"><b>Arrived</b><span>${esc(x.loc[0])}</span></div></div>`}
+    if(x.home&&x.home[0]!=null&&x.loc&&lower48(x.home[0],x.home[1])&&lower48(x.loc[2],x.loc[3]))flight=[albers(x.home[0],x.home[1]),albers(x.loc[2],x.loc[3])];
+    trip=`<div class="trip${P.mapPlayed?'':' pend'}"><div class="sub">Furthest trip: <b>${mi.toLocaleString()} mi</b> from campus, vs ${esc(x.opp)}, ${nice(x.date)}.</div><div class="ticket mini"><div><b>Departed</b><span>${esc(x.home?.[2]||x.school)}</span></div><em>✈</em><div class="r"><b>Arrived</b><span>${esc(x.loc[0])}</span></div></div></div>`}
   const far=tr.far?Math.round(tr.far.d):0;
-  C.push(slide('board',isP?'States pitched in':'States played in',`<div class="hero" data-count="${n}">${P.mapPlayed?n:0}</div><div class="sub">${n===1?'state':'states'} across ${g.length} ${isP?'appearances':'games'}.</div><div class="sp"></div>${mapSvg(tr.states,P.mapPlayed)}${trip}`+quip(pick('states',far>=1500?[`${far.toLocaleString()} miles for a ballgame. Worth it.`,'Cross-country for one series. The per diem was not enough.',`${n} states and a cross-country flight. Your bus driver deserves a ring.`]:n>=10?[`${n} states. Your bus driver deserves a ring.`,'More stamps than a passport.',`${n} states and you still can’t pick a favorite gas station.`]:n>=5?[`${n} states. Road trips, gas station snacks, repeat.`,'Enough travel to have strong opinions about hotel waffles.','Seen the country through a bus window. Mostly I-95.']:['Kept it regional. Home cooking matters.','Short bus rides, more sleep. Smart.','Never far from home. Mom made it to every game.']))));
+  C.push(slide('board',isP?'States pitched in':'States played in',`<div class="hero" data-count="${n}">${P.mapPlayed?n:0}</div><div class="sub">${n===1?'state':'states'} across ${g.length} ${isP?'appearances':'games'}.</div><div class="sp"></div>${mapSvg(tr.states,P.mapPlayed,flight)}${trip}`+quip(pick('states',far>=1500?[`${far.toLocaleString()} miles for a ballgame. Worth it.`,'Cross-country for one series. The per diem was not enough.',`${n} states and a cross-country flight. Your bus driver deserves a ring.`]:n>=10?[`${n} states. Your bus driver deserves a ring.`,'More stamps than a passport.',`${n} states and you still can’t pick a favorite gas station.`]:n>=5?[`${n} states. Road trips, gas station snacks, repeat.`,'Enough travel to have strong opinions about hotel waffles.','Seen the country through a bus window. Mostly I-95.']:['Kept it regional. Home cooking matters.','Short bus rides, more sleep. Smart.','Never far from home. Mom made it to every game.']))));
   // roast
   C.push(slide('red','The roast',`<div class="sp"></div><div class="roast">${esc(isP?pitcherRoast(g):hitterRoast(g))}</div><div class="sp"></div>`));
   proSlide(P,C);
   // summary
   C.push(summarySlide(P,tr));
   // share
-  C.push(slide('gold','That’s a wrap',`<h2>Post it. Tag @kuzpitching.</h2><div class="sub">Tap “Share this slide” under any slide and pick Instagram to add it to your story. Sharing any slide unlocks the school that owns you.</div><div class="sp"></div>`+quip(pick('share',['Your teammates need to see this.','Tag the guy who caught every one of your bullpens.','Send it to the group chat. Let the arguments begin.','Your old coach is going to screenshot this.']))));
+  C.push(slide('gold','The person behind it',`<h2>Enjoying College Baseball Wrapped?</h2><div class="sub">I’m Nick Kuzia, a former professional pitcher who now works with baseball players on their development. I built this project for the love of the game and the college baseball community.</div><div class="sub">If you enjoyed it, give me a follow on Instagram or share it with a teammate. Every bit of support goes a long way!</div><div class="sp"></div><a class="follow" href="https://www.instagram.com/kuzpitching/" target="_blank" rel="noopener"><b>@KuzPitching</b><span>Follow on Instagram ↗</span></a><div class="sp"></div>`));
   // disclosure
   C.push(slide('paper','The fine print',`<ul class="fine">
     <li>A free fan project made by KuzPitching. Not affiliated with, endorsed by, or sponsored by the NCAA, any conference, or any school.</li>
@@ -400,8 +438,8 @@ function lockWrap(P,inner){return P.unlocked?inner:`<div class="lock" style="dis
 function pitcherSlides(P,C){
   const g=P.games,s=sumP(g),ip=s.o/3;const role=s.gs/s.g>=.5?'rotation':'bullpen';
   const ys=[...group(g,x=>x.season)].map(([y,gg])=>({y,t:sumP(gg)}));
-  const rows=ys.map(({y,t})=>{const ok=t.bfOk&&t.bf>0;return `<tr><td>${y}</td><td>${t.g}</td><td>${ipStr(t.o)}</td><td>${f2(t.era)}</td><td>${ok?pctS(t.so/t.bf):(t.so*27/t.o).toFixed(1)}</td><td>${ok?pctS(t.bb/t.bf):(t.bb*27/t.o).toFixed(1)}</td></tr>`}).join('');
-  const yrTable=`<div class="box yrs"><div class="lab">Year by year</div><table><tr><th>Year</th><th>G</th><th>IP</th><th>ERA</th><th>K%</th><th>BB%</th></tr>${rows}</table></div>`;
+  const rows=ys.map(({y,t})=>{const ok=t.bfOk&&t.bf>0;return `<tr><td>${y}</td><td>${t.g}</td><td>${ipStr(t.o)}</td><td>${f2(t.era)}</td><td>${t.so}</td><td>${t.bb}</td></tr>`}).join('');
+  const yrTable=`<div class="box yrs"><div class="lab">Year by year</div><table><tr><th>Year</th><th>G</th><th>IP</th><th>ERA</th><th>K</th><th>BB</th></tr>${rows}</table></div>`;
   const first=ys[0]?.t.era,last=ys.at(-1)?.t.era;
   C.push(slide('paper','The résumé',`<h2>${s.g} appearances.</h2><div class="sub">${s.gs} starts, ${s.g-s.gs} out of the ${s.g-s.gs===1?'pen':'pen'}.</div><div class="sp"></div><div class="tiles"><div><b>${ipStr(s.o)}</b><span>Innings</span></div><div class="hi"><b>${s.so}</b><span>Strikeouts</span>${totPct(PCT?.career?.pso,s.so,'pitchers')}</div><div><b>${s.bb}</b><span>Walks</span></div><div><b>${f2(s.era)}</b><span>ERA</span></div><div><b>${s.gs}</b><span>Starts</span></div><div><b>${s.sv}</b><span>Saves</span></div></div>${yrTable}`+quip(pick('res',ip>=150?[`${ipStr(s.o)} innings. Your arm would like a word.`,'Rubber arm, certified.','That’s a lot of mound visits.']:ip<40?['Quality over quantity. Allegedly.','Short résumé, strong handshake.','Every inning counted. All of them.']:[`Steady work out of the ${role}.`,'Somebody had to throw those innings. It was you.',`A real ${role} piece. Coaches love that.`]))));
   const bySchool=[...group(g,x=>x.opp)].map(([o,gg])=>({o,gg,t:sumP(gg)}));
@@ -427,7 +465,7 @@ function pitcherSlides(P,C){
 function hitterSlides(P,C){
   const g=P.games,s=sumB(g);
   const ys=[...group(g,x=>x.season)].map(([y,gg])=>({y,t:sumB(gg)}));
-  const yrTable=`<div class="box yrs"><div class="lab">Year by year</div><table><tr><th>Year</th><th>G</th><th>AVG</th><th>OBP</th><th>OPS</th><th>K%</th><th>BB%</th></tr>${ys.map(({y,t})=>`<tr><td>${y}</td><td>${t.g}</td><td>${f3(t.avg)}</td><td>${f3(t.obp)}</td><td>${f3(t.ops)}</td><td>${pctS(t.so/t.pa)}</td><td>${pctS(t.bb/t.pa)}</td></tr>`).join('')}</table></div>`;
+  const yrTable=`<div class="box yrs"><div class="lab">Year by year</div><table><tr><th>Year</th><th>G</th><th>AVG</th><th>OBP</th><th>OPS</th><th>K</th><th>BB</th></tr>${ys.map(({y,t})=>`<tr><td>${y}</td><td>${t.g}</td><td>${f3(t.avg)}</td><td>${f3(t.obp)}</td><td>${f3(t.ops)}</td><td>${t.so}</td><td>${t.bb}</td></tr>`).join('')}</table></div>`;
   C.push(slide('paper','The résumé',`<h2>${s.g} games. ${s.ab} at-bats.</h2><div class="sp"></div><div class="tiles"><div class="hi"><b>${s.h}</b><span>Hits</span>${totPct(PCT?.career?.bh,s.h,'hitters')}</div><div><b>${f3(s.avg)}</b><span>AVG</span></div><div><b>${f3(s.obp)}</b><span>OBP</span></div><div><b>${s.hr}</b><span>Home runs</span></div><div><b>${s.rbi}</b><span>RBI</span></div><div><b>${s.so}</b><span>Strikeouts</span></div></div>${yrTable}`+quip(pick('res',s.ab>=400?[`${s.ab} at-bats. You basically lived in the box.`,'Everyday player. The lineup card had your name in pen.']:s.ab<80?['Quality over quantity. Allegedly.','Every at-bat counted. All of them.']:['Solid work in the lineup.','You stepped in and did your job. That’s the game.']))));
   const bySchool=[...group(g,x=>x.opp)].map(([o,gg])=>({o,gg,t:sumB(gg)}));
   const elig=bySchool.filter(x=>x.t.pa>=10);
@@ -600,10 +638,18 @@ deck.addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches
 let mapTimers=[];
 function playMap(card){const svg=card?.querySelector('.map.anim');if(!svg||svg.dataset.playing||!CUR)return;svg.dataset.playing='1';CUR.mapPlayed=true;
   const ps=[...svg.querySelectorAll('path.on')].sort((a,b)=>a.dataset.o-b.dataset.o);const hero=card.querySelector('[data-count]');const n=ps.length;
-  const done=()=>{ps.forEach(p=>p.classList.add('lit'));hero.textContent=n};
+  const done=()=>{ps.forEach(p=>p.classList.add('lit'));hero.textContent=n;card.querySelector('.trip')?.classList.remove('pend');const g=card.querySelector('.flight');if(g){g.classList.remove('pend');const d=g.querySelector('.dot');d.setAttribute('cx',d.dataset.x);d.setAttribute('cy',d.dataset.y)}};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!n){done();return}
   const step=n>1?4200/(n-1):0;
-  ps.forEach((p,i)=>mapTimers.push(setTimeout(()=>{p.classList.add('lit');hero.textContent=i+1},300+i*step)))}
+  ps.forEach((p,i)=>mapTimers.push(setTimeout(()=>{p.classList.add('lit');hero.textContent=i+1},300+i*step)));
+  mapTimers.push(setTimeout(()=>fly(card),300+4200+700))}
+// furthest trip: the ticket and miles fade in while a dot flies home -> ballpark along the curve
+function fly(card){const g=card.querySelector('.flight'),trip=card.querySelector('.trip');trip?.classList.remove('pend');if(!g)return;
+  const path=g.querySelector('.fl'),dot=g.querySelector('.dot'),L=path.getTotalLength();g.classList.remove('pend');
+  path.style.strokeDasharray=`${L}`;path.style.strokeDashoffset=`${L}`;const t0=performance.now(),D=2200;
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  (function step(now){const t=Math.min(1,(now-t0)/D),e=ease(t),pt=path.getPointAtLength(L*e);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+    path.style.strokeDashoffset=`${L*(1-e)}`;if(t<1)requestAnimationFrame(step);else{path.style.strokeDasharray='';path.style.strokeDashoffset=''}})(t0)}
 function next(){go(IDX+1)}
 function back(){if(IDX===0){showSearch();return}go(IDX-1)}
 function showSearch(){$('#wrap').classList.remove('on');document.body.classList.remove('wrapping');$('#search').style.display='';toast('');
@@ -630,7 +676,7 @@ async function fontCSS(){if(FONTCSS)return FONTCSS;const css=$('#fontfaces').tex
   return FONTCSS=css.replace(/fonts\/[\w-]+\.woff2/g,u=>map[u])}
 async function snap(card,fmt){
   const st=$('#stage');const c=card.cloneNode(true);c.querySelector('.lockmsg')?.remove();c.querySelectorAll('.noexp').forEach(x=>x.remove());
-  if(fmt==='45')c.classList.add('f45');c.querySelectorAll('.map path.on').forEach(p=>p.classList.add('lit'));c.querySelectorAll('[data-count]').forEach(h=>h.textContent=h.dataset.count);st.innerHTML='';st.appendChild(c);
+  if(fmt==='45')c.classList.add('f45');c.querySelectorAll('.map path.on').forEach(p=>p.classList.add('lit'));c.querySelectorAll('.trip.pend,.flight.pend').forEach(x=>x.classList.remove('pend'));c.querySelectorAll('.flight .fl').forEach(x=>x.removeAttribute('style'));c.querySelectorAll('.flight .dot').forEach(d=>{d.setAttribute('cx',d.dataset.x);d.setAttribute('cy',d.dataset.y)});c.querySelectorAll('[data-count]').forEach(h=>h.textContent=h.dataset.count);st.innerHTML='';st.appendChild(c);
   await document.fonts.ready;fitCard(c);
   try{return await htmlToImage.toBlob(c,{pixelRatio:1080/c.offsetWidth,fontEmbedCSS:await fontCSS(),skipFonts:false})}finally{st.innerHTML=''}
 }
