@@ -237,6 +237,26 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .cbtn{position:relative;z-index:2;align-self:center;background:var(--fg);color:var(--bgc,var(--navy));border:0;border-radius:99cqw;padding:2.2cqw 6cqw;font:800 calc(var(--s)*4.2cqw) "Barlow Condensed",sans-serif;letter-spacing:.02em;cursor:pointer}
 .t-paper .cbtn{color:var(--paper)}
 .f45 .noexp{display:none}
+/* full list image: same card look, as tall as it needs to be; long lists go to 2+ columns (--u shrinks sizes to match) */
+.card.listcard{--u:1;aspect-ratio:auto;height:auto;overflow:hidden;padding:calc(var(--u)*12.8cqw) calc(var(--u)*11.4cqw) calc(var(--u)*24cqw);border-radius:calc(var(--u)*7cqw);gap:calc(var(--u)*3.2cqw)}
+.listcard .kick{font-size:calc(var(--u)*3.9cqw);gap:calc(var(--u)*2.4cqw)}.listcard .kick svg{width:calc(var(--u)*5cqw)}
+.listcard h2{font-size:calc(var(--u)*10cqw)}.listcard .sub{font-size:calc(var(--u)*4.4cqw)}
+.listcard .seams{width:calc(var(--u)*72cqw);height:calc(var(--u)*72cqw);right:calc(var(--u)*-24cqw);top:calc(var(--u)*-24cqw)}
+.listcard .foot{left:calc(var(--u)*6cqw);right:calc(var(--u)*6cqw);bottom:calc(var(--u)*3.6cqw);gap:calc(var(--u)*1.4cqw)}
+.listcard .foot small{font-size:calc(var(--u)*2.2cqw)}.listcard .foot .ig{font-size:calc(var(--u)*3.5cqw);padding:calc(var(--u)*2.1cqw) calc(var(--u)*3cqw)}
+.lbody{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));column-gap:calc(var(--u)*6cqw);align-items:start}
+.lcol{display:flex;flex-direction:column;gap:calc(var(--u)*1.2cqw)}
+.lh{margin-top:calc(var(--u)*2.4cqw)!important}
+.lh{margin:calc(var(--u)*2cqw) 0 calc(var(--u)*.4cqw);font:800 calc(var(--u)*4.4cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);display:flex;justify-content:space-between;break-after:avoid}
+.lh i{font-style:normal;color:var(--sub);font-weight:600}
+.lrow{break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;display:grid;grid-template-columns:1fr auto;gap:calc(var(--u)*2.4cqw);align-items:center;padding:calc(var(--u)*1.5cqw) calc(var(--u)*2.6cqw);border-radius:calc(var(--u)*2cqw);background:rgba(255,255,255,.06);border:calc(var(--u)*.4cqw) solid rgba(255,255,255,.12)}
+.lrow.big{border:calc(var(--u)*.8cqw) solid var(--ac);background:rgba(224,169,59,.16)}
+.lrow .nm{font:800 calc(var(--u)*4.2cqw)/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.lrow .sc{font:600 calc(var(--u)*2.9cqw)/1.2 Barlow,sans-serif;color:var(--sub);margin-top:calc(var(--u)*.3cqw)}
+.lrow .tags{display:flex;gap:calc(var(--u)*1cqw);flex-wrap:wrap;margin-top:calc(var(--u)*.7cqw)}
+.lrow .tag2{font-size:calc(var(--u)*2.6cqw);padding:calc(var(--u)*.7cqw) calc(var(--u)*1.3cqw);border-radius:calc(var(--u)*1.1cqw);border-width:calc(var(--u)*.35cqw)}
+.lrow .ln{font:700 calc(var(--u)*3.4cqw)/1.35 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-align:right;color:var(--sub);white-space:nowrap}
+.lrow .ln b{color:var(--fg);font-weight:800}.lrow .ln b.hot{color:var(--ac)}
 .ticket.mini{padding:calc(var(--s)*2.6cqw) 4cqw}
 .follow{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.2cqw;text-decoration:none;background:#14213a;color:var(--paper);border-radius:4cqw;padding:calc(var(--s)*4.4cqw) 5cqw;box-shadow:0 1.2cqw 0 rgba(20,33,58,.25)}
 .follow b{font:700 calc(var(--s)*8.2cqw)/1 Oswald,sans-serif;letter-spacing:.01em}
@@ -584,7 +604,7 @@ function vsSlide(P,C){
   let lines;
   if(isP)lines=!isFinite(d)?['The pros barely got to see you. Their loss.']:d<=-.03?['You pitched better against future pros. Talent recognizes talent.','Saved the good stuff for the guys with scouts in the stands.','Big names, small numbers. That’s a big-game arm.']:d>=.03?['Future pros hit you like they already had the contract.','Let’s just say the scouts in the stands got good video.','You made a lot of draft highlight reels. Not yours.']:['Same pitcher against everybody. Pros included. That’s respect.','Didn’t care who was in the box. Neither did the results.','Future MLB or future accountant, you treated them the same.'];
   else lines=!isFinite(d)?['Barely saw any pro arms. Somebody check the schedule.']:d>=.03?['You hit better off future pros. Bring on the velocity.','Big arms, bigger swings. The radar gun didn’t scare you.','You saved your best at-bats for the guys with agents.']:d<=-.03?['Future pros had your number. To be fair, they had everybody’s.','Velocity: 1. You: 0. Moving on.','The pro arms made you look like you were facing pros. Fair.']:['Same hitter against everybody. Pro arms included.','Didn’t matter who was throwing. You were the same guy.','Future MLB arm or Tuesday starter, same at-bat.'];
-  C.push(slide('navy',isP?'Vs the best':'Vs the best arms',`<h2>${mlb?`${mlb[1][0]} PA vs future big leaguers.`:'How you did vs future pros.'}</h2><div class="sub">${isP?'Opponents’ line by where they ended up':'Your line by where the pitchers ended up'}, from play-by-play. AVG by draft spot below.</div><div class="sp"></div>${tbl}${strip}<button class="cbtn noexp" data-act="csv">⬇ Download the full list</button>`+quip(pick('vsb',lines))));
+  C.push(slide('navy',isP?'Vs the best':'Vs the best arms',`<h2>${mlb?`${mlb[1][0]} PA vs future big leaguers.`:'How you did vs future pros.'}</h2><div class="sub">${isP?'Opponents’ line by where they ended up':'Your line by where the pitchers ended up'}, from play-by-play. AVG by draft spot below.</div><div class="sp"></div>${tbl}${strip}<button class="cbtn noexp" data-act="csv">Download the full list</button>`+quip(pick('vsb',lines))));
 }
 
 function proSlide(P,C){
@@ -614,6 +634,42 @@ function proSlide(P,C){
   C.push(slide('board',kick,`<div class="pen">${esc(P.name)}</div><h2>${h}</h2><div class="hero">${hero}</div><div class="sub">${sub}</div><div class="sp"></div>${tiles.length?`<div class="tiles">${tiles.slice(0,6).map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`:''}${extra.length?`<ul class="fine">${extra.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`+quip(pick('pro',why.length&&!lv?why:why.length?why.concat(lines):lines)),{diamond:true}));
 }
 
+// the whole list as one tall card image, grouped by how far each player went
+async function listImage(){
+  const P=CUR;if(!P||!P.mu)return;const isP=P.role==='P';const es=(isP?P.mu.P:P.mu.B).slice();
+  const byRound=(a,b)=>drRound(a[12])-drRound(b[12])||b[2]-a[2];
+  const groups=[['Future big leaguers',e=>e[11]==='MLB'],['Peaked at AAA',e=>e[11]==='AAA'],['Peaked at AA',e=>e[11]==='AA'],['A-ball & Rookie',e=>['A+','A','Rk'].includes(e[11])],
+    ['Drafted or signed, no pro games',e=>!e[11]&&e[12]],['All-Americans',e=>!e[11]&&!e[12]&&e[13]],['All-Conference',e=>!e[11]&&!e[12]&&!e[13]&&e[14]]];
+  const line=e=>{const hot=(v,l)=>`<b class="${v?'hot':''}">${v}</b> ${l}`;return isP?`${e[2]} PA · ${e[4]} H<br>${hot(e[10],'K')} · ${hot(e[7],'HR')}`:`${e[2]} PA · ${e[4]} H<br>${hot(e[7],'HR')} · ${hot(e[10],'K')}`};
+  const body=groups.map(([t,f])=>{const g=es.filter(f).sort(byRound);if(!g.length)return '';
+    return `<h3 class="lh" data-t="${t}">${t}<i>${g.length}</i></h3>${g.map(e=>`<div class="lrow ${e[11]==='MLB'?'big':''}"><div><div class="nm">${esc(e[1])}</div><div class="sc">${esc(e[0])}</div><div class="tags">${tagHTML(e)}</div></div><div class="ln">${line(e)}</div></div>`).join('')}`}).join('');
+  if(!body){toast('No future pros on the list yet.');return}
+  const tmp=document.createElement('div');tmp.innerHTML=slide('navy',isP?'Every future pro you faced':'Every future pro arm you faced',
+    `<h2>${esc(P.name)}</h2><div class="sub">${isP?'Every drafted, signed or All-American hitter you faced, with what they did against you.':'Every drafted, signed or All-American pitcher you faced, with what you did against them.'}</div><div class="lbody"><div class="lcol">${body}</div></div>`,{deco:true});
+  const c=tmp.querySelector('.card');c.classList.add('listcard');const st=$('#stage');st.innerHTML='';st.appendChild(c);
+  toast('Making your list…',1);
+  try{await document.fonts.ready;
+    // long list: spread it over more columns (a wider card) so the image stays within what phones can make
+    let cols=1;const one=c.offsetHeight;while(cols<4&&one/cols>6000)cols++;
+    if(cols>1){
+      // split the list into columns by measured height (headers stay with the rows under them)
+      const col=c.querySelector('.lcol');const items=[...col.children];const hs=items.map(x=>x.offsetHeight+10);const tot=hs.reduce((a,b)=>a+b,0);
+      const cs=[[]];let acc=0,cur='';
+      items.forEach((it,i)=>{if(it.classList.contains('lh'))cur=it.dataset.t;
+        const need=hs[i]+(it.classList.contains('lh')?hs[i+1]||0:0);
+        if(acc+need>tot/cols&&cs[cs.length-1].length&&cs.length<cols){cs.push([]);acc=0;
+          if(!it.classList.contains('lh')&&cur){const h=document.createElement('h3');h.className='lh';h.innerHTML=`${cur} <i>cont.</i>`;cs[cs.length-1].push(h)}}
+        cs[cs.length-1].push(it);acc+=hs[i]});
+      const lb=c.querySelector('.lbody');lb.innerHTML='';cs.forEach(list=>{const d=document.createElement('div');d.className='lcol';list.forEach(x=>d.appendChild(x));lb.appendChild(d)});
+      st.style.width=`${540*cols}px`;c.style.setProperty('--u',String(1/cols));c.style.setProperty('--cols',String(cols))}
+    const h=c.offsetHeight,w=c.offsetWidth;
+    const pr=Math.min(1080*cols/w,Math.sqrt(16e6/(w*h)),16000/h,16000/w);
+    const blob=await htmlToImage.toBlob(c,{pixelRatio:pr,fontEmbedCSS:await fontCSS()});
+    const file=new File([blob],`${P.name.replace(/[^A-Za-z0-9]+/g,'-')}-future-pros-faced.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file]});toast('Choose “Save Image” to keep it.');}
+    else{save(blob,file.name);toast('Downloaded your full list.')}
+  }catch(e){if(e&&e.name==='AbortError'){toast('');return}toast('Couldn’t make the image here. Try it on the live site.')}finally{st.innerHTML='';st.style.width=''}
+}
 function downloadCSV(){
   const P=CUR;if(!P||!P.mu)return;const isP=P.role==='P';const es=(isP?P.mu.P:P.mu.B).slice().sort((a,b)=>proSort(a,b)||b[2]-a[2]);
   const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v;
@@ -661,7 +717,7 @@ $('#send').onclick=async()=>{const url=shareUrl();const text=`${CUR.name}'s Coll
   try{await navigator.clipboard.writeText(url);toast('Link copied. It opens straight to this Wrapped.')}catch{toast('Copy this link: '+url)}};
 $('#prev').onclick=back;$('#next').onclick=next;
 // tap the slide like a story: left third goes back, the rest goes forward
-deck.addEventListener('click',e=>{if(swiped){swiped=false;return}const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='search')showSearch();if(act.dataset.act==='csv')downloadCSV();return}if(e.target.closest('a,button'))return;const r=deck.getBoundingClientRect();
+deck.addEventListener('click',e=>{if(swiped){swiped=false;return}const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='search')showSearch();if(act.dataset.act==='csv')listImage();return}if(e.target.closest('a,button'))return;const r=deck.getBoundingClientRect();
   (e.clientX<r.left+r.width/3)?back():next()});
 deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
 
