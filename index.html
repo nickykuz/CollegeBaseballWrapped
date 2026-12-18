@@ -173,7 +173,7 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .yrs td{font-size:calc(var(--s)*5.2cqw)}
 .log td{font-size:calc(var(--s)*4.4cqw);padding:.9cqw 0}.log td:nth-child(-n+2){color:#f2ede3;text-align:left}.log th:nth-child(-n+2){text-align:left}
 .log tr+tr th{border:0}
-.log table{table-layout:auto}.log th,.log td{padding-left:1cqw;padding-right:1cqw}.log td:nth-child(2){max-width:24cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yrs td:first-child{color:#f2ede3}
+.tiles b{white-space:nowrap}.log table{table-layout:auto}.log th,.log td{padding-left:1cqw;padding-right:1cqw}.log td:nth-child(2){max-width:24cqw;white-space:nowrap}.yrs td:first-child{color:#f2ede3}
 .yrs .pct{display:block;font:600 calc(var(--s)*2.5cqw) "Barlow Condensed",sans-serif;color:#c9c2b0}
 /* month bars */
 .months{position:relative;z-index:1;display:flex;align-items:flex-end;gap:2.4cqw;height:calc(var(--s)*48cqw)}
@@ -280,7 +280,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let INDEX=[],SCHOOLS={},PCT=null,STATES=null;const cache={};
 // DATA_VERSION: bump this whenever the data folder changes, so every visitor gets the new files right away
-const DATA_VERSION='2026-12-17b';
+const DATA_VERSION='2026-12-18a';
 // tries up to 3 times, so a one-off server hiccup (like right after an update) doesn't break the page
 async function jget(u){const url=u+(u.startsWith('data/')?'?v='+DATA_VERSION:'');let err;
   for(let i=0;i<3;i++){try{const r=await fetch(url);if(r.ok)return await r.json();err=new Error(u+' '+r.status);if(r.status===404)break}catch(e){err=e}
@@ -452,11 +452,31 @@ function render(P){
 }
 // Shrink a slide's type until everything fits inside it (long tables, 4:5 posts).
 function fitCard(card){
+  card.querySelectorAll('[data-fz]').forEach(e=>{e.style.fontSize='';e.style.whiteSpace='';delete e.dataset.fz});
   card.style.removeProperty('--s');
   const base=parseFloat(getComputedStyle(card).getPropertyValue('--s'))||1;let v=base;
   while(card.scrollHeight>card.clientHeight+1&&v>base*.5){v=+(v-.02).toFixed(3);card.style.setProperty('--s',v)}
+  fitText(card);
+}
+/* shrink any line of text that's wider than its box (long names, schools, numbers) until it fits */
+function fitText(card){
+  const cr=card.getBoundingClientRect();if(!cr.width)return;
+  const boxed=e=>{const s=getComputedStyle(e);return s.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(s.borderLeftWidth)>0};
+  const hasText=e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+  const targets=new Set();
+  card.querySelectorAll('*').forEach(e=>{if(!hasText(e)||e.closest('svg'))return;let t=e;while(t&&t!==card&&getComputedStyle(t).display==='inline')t=t.parentElement;if(t&&t!==card)targets.add(t)});
+  const over=t=>{if(t.scrollWidth>t.clientWidth+1)return true;const r=t.getBoundingClientRect();if(r.right>cr.right+.5||r.left<cr.left-.5)return true;
+    let a=t.parentElement;while(a&&a!==card&&!boxed(a))a=a.parentElement;if(a&&a!==card){const ar=a.getBoundingClientRect(),cs=getComputedStyle(a);if(r.right>ar.right-parseFloat(cs.borderRightWidth)+.5||r.left<ar.left+parseFloat(cs.borderLeftWidth)-.5)return true}
+    const tb=t.closest('table');if(tb&&tb.parentElement&&tb.offsetWidth>tb.parentElement.clientWidth+1)return true;return false};
+  for(const t of targets){if(!over(t))continue;
+    const tb=t.closest('table');const el=tb&&tb.offsetWidth>tb.parentElement.clientWidth+1&&!(t.scrollWidth>t.clientWidth+1)?tb:t;
+    const f0=parseFloat(getComputedStyle(el).fontSize);let f=1;el.dataset.fz=1;
+    while(f>.6&&over(t)){f=+(f-.04).toFixed(2);el.style.fontSize=(f0*f)+'px'}
+    if(over(t)&&el===t){t.style.whiteSpace='normal'}
+  }
 }
 async function fitAll(){try{await document.fonts.ready}catch{}document.querySelectorAll('#deck .card').forEach(fitCard)}
+let RZ=0;addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(document.querySelector('#deck .card'))fitAll()},250)});
 
 function lockWrap(P,inner){return P.unlocked?inner:`<div class="lock" style="display:flex;flex-direction:column;gap:inherit;flex:1">${inner}</div><div class="lockmsg"><b>Share to unlock</b><span>Share any other slide to unlock this one.</span></div>`}
 
@@ -667,6 +687,7 @@ async function listImage(){
         cs[cs.length-1].push(it);acc+=hs[i]});
       const lb=c.querySelector('.lbody');lb.innerHTML='';cs.forEach(list=>{const d=document.createElement('div');d.className='lcol';list.forEach(x=>d.appendChild(x));lb.appendChild(d)});
       st.style.width=`${540*cols}px`;c.style.setProperty('--u',String(1/cols));c.style.setProperty('--cols',String(cols))}
+    fitText(c);
     const h=c.offsetHeight,w=c.offsetWidth;
     const pr=Math.min(1080*cols/w,Math.sqrt(16e6/(w*h)),16000/h,16000/w);
     const blob=await htmlToImage.toBlob(c,{pixelRatio:pr,fontEmbedCSS:await fontCSS()});
