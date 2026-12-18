@@ -265,6 +265,8 @@ body.wrapping .top{display:none}body.wrapping{overflow:hidden}
 .follow b{font:700 calc(var(--s)*8.2cqw)/1 Oswald,sans-serif;letter-spacing:.01em}
 .follow span{font:800 calc(var(--s)*4.2cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
 .follow:active{transform:translateY(.5cqw);box-shadow:0 .6cqw 0 rgba(20,33,58,.25)}
+.tagme{position:relative;z-index:2;align-self:center;margin-top:calc(var(--s)*3.2cqw);background:var(--paper);color:#14213a;border:.7cqw dashed #14213a;border-radius:3cqw;padding:calc(var(--s)*2.4cqw) 4cqw;transform:rotate(-2deg);font:800 calc(var(--s)*5cqw)/1.15 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;text-align:center;box-shadow:0 1cqw 0 rgba(20,33,58,.18)}
+.tagme b{font-weight:800;color:#c8102e;white-space:nowrap}
 .pen{position:relative;z-index:1;align-self:flex-start;background:var(--ac);color:#14213a;font:800 calc(var(--s)*3.6cqw) "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:1.4cqw 6cqw 1.4cqw 3cqw;clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)}
 </style>
 
@@ -434,7 +436,7 @@ function render(P){
   // summary
   C.push(summarySlide(P,tr));
   // share
-  C.push(slide('gold','The person behind it',`<h2>Enjoying College Baseball Wrapped?</h2><div class="sub">I’m Nick Kuzia, a former professional pitcher who now works with baseball players on their development. I built this project for the love of the game and the college baseball community.</div><div class="sub">If you enjoyed it, give me a follow on Instagram or share it with a teammate. Every bit of support goes a long way!</div><div class="sp"></div><a class="follow" href="https://www.instagram.com/kuzpitching/" target="_blank" rel="noopener"><b>@KuzPitching</b><span>Follow on Instagram ↗</span></a><div class="sp"></div>`));
+  C.push(slide('gold','The person behind it',`<h2>Enjoying College Baseball Wrapped?</h2><div class="sub">I’m Nick Kuzia, a former professional pitcher who now works with baseball players on their development. I built this project for the love of the game and the college baseball community.</div><div class="sub">If you enjoyed it, give me a follow on Instagram or share it with a teammate. Every bit of support goes a long way!</div><div class="tagme">Posting your Wrapped? Tag me <b>@kuzpitching</b> so I can see it!</div><div class="sp"></div><a class="follow" href="https://www.instagram.com/kuzpitching/" target="_blank" rel="noopener"><b>@KuzPitching</b><span>Follow on Instagram ↗</span></a><div class="sp"></div>`));
   // disclosure
   C.push(slide('paper','The fine print',`<ul class="fine">
     <li>A free fan project made by KuzPitching. Not affiliated with, endorsed by, or sponsored by the NCAA, any conference, or any school.</li>
